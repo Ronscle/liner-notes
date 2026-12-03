@@ -6,10 +6,10 @@ An open-source yearly music recap for people who don't use Spotify, or are leavi
 
 | Service | How |
 | --- | --- |
-| Last.fm | Connect with a username (public profiles). |
-| ListenBrainz | Connect with a username. |
-| Qobuz, TIDAL, Deezer, Roon, Plexamp | Turn on Last.fm logging in the app once, then connect Last.fm. |
-| Navidrome, Jellyfin | Turn on ListenBrainz or Last.fm logging, then connect. |
+| ListenBrainz | Connect with a username. Free, no key. |
+| Qobuz, TIDAL, Deezer | Log plays to ListenBrainz with the Web Scrobbler browser extension or Roon, or import Last.fm plays into ListenBrainz. Then connect. |
+| Last.fm | Import into ListenBrainz and connect, or upload a CSV. Direct Last.fm connect switches on when a Last.fm API key is added (Last.fm now requires a Pro subscription for keys). |
+| Navidrome, Jellyfin | Turn on ListenBrainz logging, then connect. |
 | Spotify | Upload the "Extended streaming history" zip from your privacy settings. |
 | Apple Music | Upload the zip from privacy.apple.com. |
 | YouTube Music | Upload watch-history.json from Google Takeout (JSON format). |
@@ -21,7 +21,7 @@ Everything runs in the browser. Uploaded files never leave your device, and Conn
 
 It's one static file. Open `index.html` in a browser, or host it anywhere static (GitHub Pages, Cloudflare Pages, Netlify).
 
-To switch on **Connect** for Last.fm, get a free API key at <https://www.last.fm/api/account/create> and put it in the `lastfm-api-key` meta tag at the top of `index.html`. ListenBrainz needs no key.
+ListenBrainz Connect works out of the box. To also switch on direct Last.fm Connect, put a Last.fm API key in the `lastfm-api-key` meta tag at the top of `index.html` (Last.fm requires an active Pro subscription for API keys since December 2026).
 
 ## Notes
 

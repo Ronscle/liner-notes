@@ -59,6 +59,8 @@ textarea{min-height:100px;font-size:14px;resize:vertical}
 .links a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;text-decoration:none;font-weight:700;font-size:15px}
 .links a.got{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
 .links a span{font-weight:400;font-size:13px;color:var(--soft)}
+.quick{margin:0 0 30px}.quick .connect{margin:8px 0 0;background:var(--card);box-shadow:4px 4px 0 var(--pink)}
+.routes{display:grid;gap:8px;padding-left:20px;margin:10px 0}
 .connect{margin:14px 0;padding:14px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
 .note{font-size:14px;color:var(--soft);margin:8px 0 0}
@@ -188,6 +190,7 @@ ol{margin:0;padding:0;list-style:none}
   <h1 class="hero">Your year in music, <em>credited</em> to the people who made it.</h1>
   <p class="lede">An open-source yearly recap for any music service. It maps how your artists connect, shows what your plays actually paid them, and ends with a thank-you list of ways to support them directly.</p>
 
+  <section class="quick"><h2 class="step" style="margin-bottom:6px">Already on ListenBrainz?</h2><p class="note" style="margin:0 0 4px">Type your username and you are done.</p><div id="quickbox"></div></section>
   <h2 class="step">Where do you listen?</h2>
   <div class="plats" id="plats"></div>
   <section class="guide" id="guide" aria-live="polite"></section>
@@ -273,17 +276,18 @@ const connectHTML=(svc,label)=>`<div class="connect" data-svc="${svc}"><label fo
  <div class="row" style="margin-top:6px"><input id="cu-${svc}" type="text" autocomplete="username" spellcheck="false" placeholder="${label} username" style="flex:1 1 200px">
  <select id="cy-${svc}" aria-label="Year" style="width:110px">${[0,1,2,3,4].map(i=>`<option>${thisYear-i}</option>`).join('')}</select>
  <button class="btn" data-pull="${svc}">Connect</button></div><p class="note" id="cm-${svc}" aria-live="polite"></p><div class="bar" id="cb-${svc}" hidden><i></i></div></div>`;
-const LFM_STEPS=(svc,how)=>`<ol><li>Make a free account at <a href="https://www.last.fm/join" target="_blank" rel="noopener">last.fm</a>, if you don't have one.</li><li>${how} From then on, every play is logged automatically, on all your devices.</li><li>Type your Last.fm username below and press Connect. Liner Notes pulls your plays straight from Last.fm.</li></ol>${connectHTML('lastfm','Last.fm')}`;
+const LB_JOIN=`<a href="https://listenbrainz.org/login/" target="_blank" rel="noopener">ListenBrainz</a>`;
+const LB_ROUTES=(app,web,roon)=>`<p>Liner Notes reads your plays from ListenBrainz, a free, open, non-profit service that keeps a log of what you play. Make a free ${LB_JOIN} account, then send your ${app} plays there in whichever way fits how you listen:</p><ul class="routes">${web?`<li><b>In a browser:</b> install <a href="https://web-scrobbler.com" target="_blank" rel="noopener">Web Scrobbler</a> (Chrome, Firefox, Edge, Safari), open its settings and sign in to ListenBrainz. Plays on ${web} are then logged automatically.</li>`:''}${roon?'<li><b>Through Roon:</b> turn on ListenBrainz in Roon\'s settings.</li>':''}<li><b>Already logging to Last.fm?</b> In ListenBrainz, choose <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">Connect services</a> and import from Last.fm. Repeat the import before you play your year.</li></ul><p>Then type your ListenBrainz username:</p>${connectHTML('listenbrainz','ListenBrainz')}`;
 const PLATS=[
- {k:'qobuz',n:'Qobuz',s:'connect via Last.fm',rate:'qobuz',drop:false,h:'Qobuz, connected through Last.fm',body:`<p>Qobuz doesn't share listening history with other apps, but it can send every play to Last.fm. Connect it once, and Liner Notes reads your year from there.</p>${LFM_STEPS('qobuz','In the Qobuz desktop app or at <a href="https://play.qobuz.com" target="_blank" rel="noopener">play.qobuz.com</a>, open your account settings and connect Last.fm under your linked accounts.')}<p class="tip">Listening through Roon or Audirvāna? Turn on Last.fm there too.</p>`},
+ {k:'qobuz',n:'Qobuz',s:'connect via ListenBrainz',rate:'qobuz',drop:false,h:'Qobuz',body:`${LB_ROUTES('Qobuz','play.qobuz.com',true)}${LASTFM_KEY?connectHTML('lastfm','Last.fm'):''}`},
  {k:'spotify',n:'Spotify',s:'data download',rate:'spotify',drop:true,h:'Spotify: take your history with you',body:`<ol><li>Open <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">spotify.com/account/privacy</a> and tick <b>Extended streaming history</b>.</li><li>Confirm the email. Spotify says it can take up to 30 days to send.</li><li>Drop the zip it sends you below, without unpacking it.</li></ol><p class="tip">Do this before you cancel. It's your whole history, and it gives Liner Notes exact minutes. Spotify doesn't let new apps read listening history by sign-in.</p>`},
  {k:'apple',n:'Apple Music',s:'privacy export',rate:'apple',drop:true,h:'Apple Music',body:`<ol><li>Go to <a href="https://privacy.apple.com" target="_blank" rel="noopener">privacy.apple.com</a> and choose <b>Request a copy of your data</b>.</li><li>Tick <b>Apple Media Services information</b> and send the request.</li><li>When Apple's email arrives, drop the zip below.</li></ol><p class="tip">Apple's export format changes now and then. Apps that log to Last.fm also work with Apple Music, and then the Last.fm connection is quicker.</p>`},
- {k:'tidal',n:'TIDAL',s:'connect via Last.fm',rate:'tidal',drop:false,h:'TIDAL, connected through Last.fm',body:LFM_STEPS('tidal',"Connect Last.fm in TIDAL's settings.")},
- {k:'deezer',n:'Deezer',s:'via Last.fm or data request',rate:'deezer',drop:true,h:'Deezer',body:`<p><b>Quickest:</b> link Last.fm in Deezer's settings, then connect below.</p>${connectHTML('lastfm','Last.fm')}<p><b>Or</b> request your data: at deezer.com open Account settings, Private information, Personal data, <b>Request my data</b>, and drop the download below.</p>`},
+ {k:'tidal',n:'TIDAL',s:'connect via ListenBrainz',rate:'tidal',drop:false,h:'TIDAL',body:`${LB_ROUTES('TIDAL','tidal.com',true)}${LASTFM_KEY?connectHTML('lastfm','Last.fm'):''}`},
+ {k:'deezer',n:'Deezer',s:'ListenBrainz or data request',rate:'deezer',drop:true,h:'Deezer',body:`${LB_ROUTES('Deezer','deezer.com',false)}<p><b>Or</b> request your data: at deezer.com open Account settings, Private information, Personal data, <b>Request my data</b>, and drop the download below.</p>`},
  {k:'youtube',n:'YouTube Music',s:'Google Takeout',rate:'youtube',drop:true,h:'YouTube Music',body:`<ol><li>Open <a href="https://takeout.google.com" target="_blank" rel="noopener">takeout.google.com</a>, press <b>Deselect all</b>, then tick <b>YouTube and YouTube Music</b>.</li><li>In its options, keep only <b>history</b>, and set the history format to <b>JSON</b> (the default, HTML, won't work).</li><li>Drop the zip or the watch-history.json file below.</li></ol>`},
- {k:'lastfm',n:'Last.fm',s:'connect',rate:null,drop:false,h:'Last.fm',body:`<p>Type your username and press Connect. Liner Notes pulls your plays straight from Last.fm.</p>${connectHTML('lastfm','Last.fm')}<p class="tip">Afterwards, set &ldquo;Mostly listened on&rdquo; to the service your plays came from, so the payouts page is right.</p>`},
+ {k:'lastfm',n:'Last.fm',s:'via ListenBrainz',rate:null,drop:true,h:'Last.fm',body:`${LASTFM_KEY?`<p>Type your username and press Connect.</p>${connectHTML('lastfm','Last.fm')}`:`<p>Last.fm now charges for app access, so Liner Notes reads Last.fm plays through ListenBrainz, for free:</p><ol><li>Make a free ${LB_JOIN} account.</li><li>Choose <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">Connect services</a> and import from Last.fm.</li><li>Type your ListenBrainz username below.</li></ol>${connectHTML('listenbrainz','ListenBrainz')}<p class="note">Or drop a Last.fm CSV export below.</p>`}<p class="tip">Afterwards, set &ldquo;Mostly listened on&rdquo; to the service your plays came from, so the payouts page is right.</p>`},
  {k:'listenbrainz',n:'ListenBrainz',s:'connect',rate:null,drop:true,h:'ListenBrainz',body:`<p>Type your username and press Connect. Liner Notes pulls your listens straight from ListenBrainz.</p>${connectHTML('listenbrainz','ListenBrainz')}<p class="note">Or drop the zip from <a href="https://listenbrainz.org/settings/export/" target="_blank" rel="noopener">listenbrainz.org/settings/export</a> below.</p>`},
- {k:'self',n:'Plex, Jellyfin, Navidrome',s:'via ListenBrainz or Last.fm',rate:null,drop:false,h:'Your own music server',body:`<p>Turn on ListenBrainz or Last.fm logging in your server or player (Navidrome and Jellyfin support it built in or by plugin; Plexamp supports Last.fm). Then connect:</p>${connectHTML('listenbrainz','ListenBrainz')}${connectHTML('lastfm','Last.fm')}`},
+ {k:'self',n:'Plex, Jellyfin, Navidrome',s:'via ListenBrainz',rate:null,drop:false,h:'Your own music server',body:`<p>Turn on ListenBrainz logging in your server or player (Navidrome and Jellyfin support it built in or by plugin), then connect:</p>${connectHTML('listenbrainz','ListenBrainz')}${LASTFM_KEY?connectHTML('lastfm','Last.fm'):''}`},
  {k:'other',n:'Something else',s:'any CSV',rate:null,drop:true,h:'Any other source',body:`<p>Drop any CSV with columns for artist, track and date. Liner Notes recognises common column names, such as those from Last.fm export tools, Apple, Deezer and Spotify.</p>`},
 ];
 let PLAT=null;
@@ -291,7 +295,7 @@ const dropHTML=()=>`<div class="drop" id="drop" role="button" tabindex="0"><b>Dr
 function renderPlats(){
  $('#plats').innerHTML=PLATS.map(p=>`<button data-k="${p.k}" aria-pressed="${PLAT===p.k}">${p.n}<small>${p.s}</small></button>`).join('');
  const p=PLATS.find(x=>x.k===PLAT),g=$('#guide');
- if(!p){g.innerHTML=`<p style="margin:0">Pick the service you use most. Last.fm and ListenBrainz connect with just a username; other services need a one-time data download.</p>`+dropHTML();return}
+ if(!p){g.innerHTML=`<p style="margin:0">Pick the service you use most to see the quickest free way in. Or drop a data download from any service here.</p>`+dropHTML();return}
  g.innerHTML=`<h3>${p.h}</h3>${p.body}${p.drop?dropHTML():''}`;
  g.querySelectorAll('.connect input').forEach(i=>{try{i.value=localStorage.getItem('ln-'+i.id)||''}catch(e){}});
 }
@@ -309,6 +313,10 @@ async function pull(svc,box){
  catch(e){LISTENS.length=before;msg.className='note err';msg.textContent=ERR[(e&&e.code)||'lfm']||ERR.lfm;bar.hidden=true}
  btn.disabled=false;
 }
+$('#quickbox').innerHTML=connectHTML('listenbrainz','ListenBrainz').replace(/cu-listenbrainz/g,'qu-lb').replace(/cy-listenbrainz/g,'qy-lb').replace(/cm-listenbrainz/g,'qm-lb').replace(/cb-listenbrainz/g,'qb-lb');
+try{$('#qu-lb').value=localStorage.getItem('ln-qu-lb')||''}catch(e){}
+$('#quickbox').addEventListener('click',e=>{const pb=e.target.closest('[data-pull]');if(pb)pull(pb.dataset.pull,pb.closest('.connect'))});
+$('#quickbox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('input')){e.preventDefault();$('#quickbox [data-pull]').click()}});
 $('#plats').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;PLAT=b.dataset.k;renderPlats();const p=PLATS.find(x=>x.k===PLAT);if(p.rate)$('#plat').value=p.rate});
 const guide=$('#guide');
 guide.addEventListener('click',async e=>{
