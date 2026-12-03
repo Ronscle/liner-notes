@@ -176,6 +176,21 @@ ol{margin:0;padding:0;list-style:none}
 .acts button.p{background:#151515;color:#fff}
 .src{font-size:12px;opacity:.8;margin:0}
 .src a{font-weight:700}
+.kick{font:700 15px "Courier Prime",monospace;margin:-14px 0 24px;max-width:62ch}
+.tone{display:inline-flex;border:2px solid #151515;border-radius:999px;overflow:hidden;background:#fff}
+.tone button{min-height:40px;padding:0 14px;border:0;background:#fff;color:#151515;font-weight:800}
+.tone button[aria-pressed=true]{background:#151515;color:#fff}
+.causes{display:grid;gap:6px;margin-top:6px}
+.causes label{display:flex;gap:8px;align-items:flex-start;font-size:15px;font-weight:600}
+.causes input{width:20px;height:20px;margin-top:2px;flex:none}
+.rcpt{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.rcpt li{border-top:2px dashed currentColor;padding-top:10px}
+.rcpt b{display:block;font-size:18px;line-height:1.25}
+.rcpt a{font:13px "Courier Prime",monospace;opacity:.85}
+.esc{border:2px solid #151515;border-radius:14px;padding:14px 16px;background:#fff}
+.esc ol{margin:6px 0 0;padding-left:1.2em;font-size:15px}
+.esc li{margin:4px 0}
+.esc a{font-weight:800}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#151515;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;z-index:9;display:none}
 .toast.on{display:block}
 </style>
@@ -189,6 +204,8 @@ ol{margin:0;padding:0;list-style:none}
   <h1 class="hero">Your year in music, <em>credited</em> to the people who made it.</h1>
   <p class="lede">An open-source yearly recap for any music service. It maps how your artists connect, shows what your plays actually paid them, and ends with a thank-you list of ways to support them directly.</p>
 
+  <p class="kick" id="kick"></p>
+
   <section class="quick"><h2 class="step" style="margin-bottom:6px">Already on ListenBrainz?</h2><p class="note" style="margin:0 0 4px">Type your username and you are done.</p><div id="quickbox"></div></section>
   <h2 class="step">Where do you listen?</h2>
   <div class="plats" id="plats"></div>
@@ -201,6 +218,10 @@ ol{margin:0;padding:0;list-style:none}
       <div><label for="year">Year</label><select id="year"></select></div>
       <div><label for="plat">Mostly listened on</label><select id="plat"></select></div>
       <div><label for="who">Your name (optional)</label><input id="who" type="text" autocomplete="off"></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div><span class="lbl" style="display:block;font-weight:800;font-size:14px;margin-bottom:4px">Tone</span><div class="tone" role="group" aria-label="Tone"><button type="button" data-tone="spicy">Spicy</button><button type="button" data-tone="polite">Polite</button></div></div>
+      <div style="grid-column:span 2"><span style="display:block;font-weight:800;font-size:14px">Your stance (optional): causes for your ending</span><div class="causes" id="causes"></div></div>
     </div>
     <div class="row"><button class="btn big" id="go">Play my year</button><button class="btn alt" id="skip" hidden>Skip the map</button><span id="gomsg" class="note" style="color:#151515"></span></div>
   </section>
@@ -234,6 +255,24 @@ const hr=h=>h===0?'midnight':h===12?'noon':(h%12)+(h<12?' am':' pm');
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 
 /* ===== Payout estimates, USD per stream: Benn Jordan's analysis of 2024 royalty statements, reported by MusicRadar, 7 Jan 2025 ===== */
+const SITE='https://ronscle.github.io/liner-notes/';
+let TONE='spicy';try{TONE=localStorage.getItem('ln-tone')||'spicy'}catch(e){}
+const spicy=()=>TONE==='spicy';
+const KICK={spicy:'No ad profile. No AI filler. No founder side quests in military drones. Just your music and the people who made it.',polite:'Private by design: your listening is counted in your browser and never sold.'};
+/* Receipts: dated facts with sources. p = platforms they're about ('*' = everyone). */
+const RECEIPTS=[
+ {p:['spotify','*'],s:"Since April 2024, a Spotify track with under 1,000 streams a year earns its artist nothing.",q:"Since April 2024, Spotify pays nothing for tracks under 1,000 streams a year.",u:'https://artists.spotify.com/en/blog/modernizing-our-royalty-system',l:'Spotify for Artists, 2023'},
+ {p:['spotify','*'],s:"Spotify's founder Daniel Ek chairs Helsing, a military AI and drone company. His firm led its €600m round in 2025. Your subscription, his side quest.",q:"Spotify founder Daniel Ek chairs Helsing, a defence AI company, after leading its €600m round in 2025.",u:'https://mixmag.net/read/spotify-ceo-daniel-ek-pledges-600-million-investment-into-ai-defence-company-news',l:'Mixmag, June 2025'},
+ {p:['spotify'],s:"Spotify ran US ICE recruitment ads until December 2025. The only thing we advertise is your favourite band's merch table.",q:"Spotify ran US ICE recruitment ads until December 2025.",u:'https://mixmag.net/read/controversial-ice-recruitment-ads-no-longer-running-spotify-news',l:'Mixmag, Dec 2025'},
+ {p:['spotify'],s:"Spotify allows AI music as long as it's labelled, and deleted 75 million spam tracks in a year. Seventy-five million.",q:"Spotify allows labelled AI music and removed 75 million spam tracks in a year.",u:'https://www.musicbusinessworldwide.com/spotify-has-deleted-75m-spammy-tracks-as-it-unveils-new-ai-music-policies/',l:'Music Business Worldwide, Sep 2025'},
+ {p:['deezer','*'],s:"By mid-2026, more than half of the tracks uploaded to Deezer each day were AI-generated. Your top artists are people. Pay them like it.",q:"By mid-2026, more than half of daily uploads to Deezer were AI-generated.",u:'https://techcrunch.com/2026/07/21/music-streamer-deezer-says-more-than-50-of-daily-uploads-are-ai-generated/',l:'TechCrunch, July 2026'}];
+const CAUSES=[
+ {id:'mh',on:true,t:'Musikhjälpen',d:"Sweden's week-long charity broadcast in December, where music raises money for a different cause every year.",u:'https://www.musikhjalpen.se/',b:'Give to Musikhjälpen'},
+ {id:'umaw',on:false,t:'Make streaming pay',d:'The musicians union UMAW backs the Living Wage for Musicians Act, which aims for at least one cent per stream.',u:'https://www.unionofmusicians.org/news/make-streaming-pay',b:'Read the campaign'},
+ {id:'nmfg',on:false,t:'No Music for Genocide',d:'More than 1,000 artists and labels have geo-blocked their music in Israel in protest at the war in Gaza.',u:'https://www.npr.org/2025/11/13/nx-s1-5599908/no-music-for-genocide-israel-boycott',b:'About the campaign'}];
+let PICKS=new Set(CAUSES.filter(c=>c.on).map(c=>c.id));try{const v=localStorage.getItem('ln-causes');if(v!==null)PICKS=new Set(v?v.split(','):[])}catch(e){}
+function renderTone(){document.querySelectorAll('[data-tone]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tone===TONE));$('#kick').textContent=KICK[TONE]}
+function renderCauses(){$('#causes').innerHTML=CAUSES.map(c=>`<label><input type="checkbox" data-cause="${c.id}"${PICKS.has(c.id)?' checked':''}><span>${esc(c.t)}</span></label>`).join('')}
 const RATES=[['qobuz','Qobuz',.0136],['amazon','Amazon Music',.0096],['tidal','TIDAL',.0078],['deezer','Deezer',.007],['apple','Apple Music',.0061],['spotify','Spotify',.0029],['youtube','YouTube Music',.0027]];
 const rateOf=k=>(RATES.find(r=>r[0]===k)||RATES[5])[2];
 const nameOf=k=>(RATES.find(r=>r[0]===k)||RATES[5])[1];
@@ -571,8 +610,8 @@ function slides(S,who,plat,graph){
  const ta=S.artists[0],T=S.tracks;
  pg('#f2efe8','#161616',`<span class="shape" style="width:290px;height:290px;background:#ff48b0;left:-50px;top:110px"></span><span class="shape" style="width:290px;height:290px;background:#0078bf;left:80px;top:180px"></span>
   <span class="sticker" style="width:116px;height:116px;right:20px;top:92px;background:#ffe800;font-size:14px">${SAMPLE?'Sample<br>pressing':'Includes<br>a thank-you<br>list'}</span>
-  <div class="grow"></div><p class="cr rise">${nm} liner notes · LN-${y}</p><h2 class="huge mis rise" style="--mc:#ffe800">Vol.<br>${y}</h2><p class="sub rise">The music you lived with this year, and everyone who made it. Tap or swipe to turn the page.</p><p class="small rise">Source: ${esc([...SRC].join(', '))}</p>`);
- pg('#ffe800','#161616',`<span class="shape" style="width:240px;height:240px;background:#ff48b0;right:-90px;bottom:70px"></span><p class="cr rise">Total running time</p><h2 class="huge mis rise">${runTime(S.minutes)}</h2><p class="sub rise">hours and minutes of music: ${fmt(S.minutes)} minutes, or ${(S.minutes/1440).toFixed(1)} whole days.</p><div class="stats rise"><div><b>${fmt(S.plays)}</b><span>plays</span></div><div><b>${fmt(S.minutes/365)}</b><span>minutes a day, on average</span></div></div>${S.est?'<p class="small rise">Minutes estimated at 3.5 per play, since your source has no durations.</p>':''}${!S.exact?'<p class="small rise">Counted from your top artists; add listening activity for the full total.</p>':''}`);
+  <div class="grow"></div><p class="cr rise">${nm} liner notes · LN-${y}</p><h2 class="huge mis rise" style="--mc:#ffe800">Vol.<br>${y}</h2><p class="sub rise">The music you lived with this year, and everyone who made it.${spicy()?' Counted by your browser, sold to no one.':''} Tap or swipe to turn the page.</p><p class="small rise">Source: ${esc([...SRC].join(', '))}</p>`);
+ pg('#ffe800','#161616',`<span class="shape" style="width:240px;height:240px;background:#ff48b0;right:-90px;bottom:70px"></span><p class="cr rise">Total running time</p><h2 class="huge mis rise">${runTime(S.minutes)}</h2><p class="sub rise">hours and minutes of music: ${fmt(S.minutes)} minutes, or ${(S.minutes/1440).toFixed(1)} whole days.</p>${spicy()?'<p class="small rise" style="font-weight:700">Not one of those minutes was turned into an ad profile.</p>':''}<div class="stats rise"><div><b>${fmt(S.plays)}</b><span>plays</span></div><div><b>${fmt(S.minutes/365)}</b><span>minutes a day, on average</span></div></div>${S.est?'<p class="small rise">Minutes estimated at 3.5 per play, since your source has no durations.</p>':''}${!S.exact?'<p class="small rise">Counted from your top artists; add listening activity for the full total.</p>':''}`);
  if(ta)pg('#ff48b0','#161616',`<p class="cr rise">Featuring</p><div class="rise">${record()}</div><h2 class="t2 rise" style="font-size:clamp(32px,10vw,48px);overflow-wrap:anywhere">${esc(ta.name)}</h2><p class="sub rise">${fmt(ta.plays)} plays, ${pct(ta.plays/(S.plays||1))} of your whole year.${ta.firstTs&&!SAMPLE?` The first was on ${new Date(ta.firstTs).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}.`:''}</p>`);
  const lu=S.artists.slice(0,13),sz=i=>i===0?'clamp(34px,10vw,46px)':i<3?'clamp(24px,7vw,30px)':i<7?'19px':'15px';
  pg('#1d2b6b','#f2efe8',`<p class="cr rise" style="text-align:center;color:#ffe800">Liner Notes presents</p><h2 class="t2 rise" style="text-align:center;color:#ff48b0">Your ${y} lineup</h2><div class="lineup rise">${lu.map((a,i)=>`<span style="font-size:${sz(i)}">${esc(a.name)}</span>${i<lu.length-1?`<span class="d" style="font-size:${sz(i)}">·</span>`:''}`).join('')}</div><div class="grow"></div><p class="small rise" style="text-align:center">Billed by plays. ${fmt(S.uniqueArtists||lu.length)} artists played this year in all.</p>`,'',true);
@@ -595,14 +634,17 @@ function slides(S,who,plat,graph){
   <ol class="pay rise">${RATES.map(r=>`<li class="${r[0]===plat?'me':''}"><span>${r[1]}</span><span class="bar" style="width:${(r[2]/best*100).toFixed(1)}%"></span><span class="v">${money(S.plays*r[2])}</span></li>`).join('')}</ol>
   <div class="callout rise"><b>One $10 album on Bandcamp</b> sends about $8.20 to the artist or label. On ${esc(nameOf(plat))} that takes about ${fmt(8.2/rate)} plays.</div>
   <p class="src rise">Estimates in US dollars, paid to rights holders before the label and distributor take their share. Per-stream rates: Benn Jordan's analysis of 2024 royalty statements (<a href="https://musicradar.com/music-industry/streaming-sharing/which-streaming-service-pays-artists-the-most-per-stream-benn-jordan-has-crunched-the-numbers-and-the-answer-will-surprise-you" target="_blank" rel="noopener">MusicRadar, Jan 2025</a>). Bandcamp's 82% average: <a href="https://bandcamp.com/about" target="_blank" rel="noopener">bandcamp.com/about</a>.</p>`,'fin');
+ const rc=RECEIPTS.filter(r=>r.p.includes(plat)).concat(RECEIPTS.filter(r=>!r.p.includes(plat)&&r.p.includes('*'))).slice(0,3);
+ if(rc.length)pg('#161616','#f2efe8',`<span class="shape" style="width:260px;height:260px;background:#ff48b0;right:-110px;top:60px;opacity:.9"></span><p class="cr rise" style="color:#ffe800">${spicy()?'Receipts':'Worth knowing'}</p><h2 class="t2 rise">${spicy()?'Meanwhile, at the big streamers':'How the big streamers work'}</h2><ol class="rcpt rise">${rc.map(r=>`<li><b>${esc(spicy()?r.s:r.q)}</b><a href="${r.u}" target="_blank" rel="noopener">Source: ${esc(r.l)}</a></li>`).join('')}</ol><div class="grow"></div><p class="small rise">${spicy()?"None of this is about you. You're here, reading credits.":'Dated facts with sources, so you can decide for yourself.'}</p>`,'scr',true);
  const sup=S.artists.slice(0,10);
  const mb=a=>a.mbid?`https://musicbrainz.org/artist/${encodeURIComponent(a.mbid)}`:`https://musicbrainz.org/search?query=${encodeURIComponent(a.name)}&type=artist&method=indexed`;
  pg('#f2efe8','#161616',`<p class="cr">Thank-you list</p><h2 class="t2" style="font-size:clamp(28px,8vw,36px)">${nm} ${y}, credited</h2>
   <div class="sum"><div><b>${runTime(S.minutes)}</b><span>running time</span></div><div><b>${fmt(S.plays)}</b><span>plays</span></div><div><b>${esc(ta?ta.name:'–')}</b><span>featuring</span></div><div><b>${esc(T[0]?T[0].name:'–')}</b><span>most played song</span></div><div class="wide"><b>${esc(p?p.k:'–')}</b><span style="color:#151515">listener type</span></div></div>
   <p class="sub" style="max-width:none">These artists made your year. Your ${esc(nameOf(plat))} plays sent each of them a few dollars at most. A record, a download or a T-shirt sends far more.</p>
   <ol class="sup">${sup.map(a=>`<li><div class="nm">${esc(a.name)}</div><div class="pl">${fmt(a.plays)} plays · about ${money(a.plays*rate)} from you via streaming</div><div class="ln"><a class="bc" href="https://bandcamp.com/search?q=${encodeURIComponent(a.name)}&item_type=b" target="_blank" rel="noopener">Buy on Bandcamp</a><a href="${mb(a)}" target="_blank" rel="noopener">Official site &amp; links</a><a href="https://www.discogs.com/search/?q=${encodeURIComponent(a.name)}&type=artist" target="_blank" rel="noopener">Records</a></div></li>`).join('')}</ol>
-  <div class="give"><b style="font-size:18px">Pass the music on</b><p style="margin:6px 0 0;font-size:15px">Musikhjälpen is Sweden's week-long charity broadcast in December, where music raises money for a different cause every year.</p><a href="https://www.musikhjalpen.se/" target="_blank" rel="noopener">Give to Musikhjälpen</a></div>
-  <div class="acts"><button class="p" data-act="copy">Copy my liner notes</button><button data-act="replay">Read again</button><button data-act="close">Start over</button></div>
+  ${CAUSES.filter(c=>PICKS.has(c.id)).map(c=>`<div class="give"><b style="font-size:18px">${esc(c.t)}</b><p style="margin:6px 0 0;font-size:15px">${esc(c.d)}</p><a href="${c.u}" target="_blank" rel="noopener">${esc(c.b)}</a></div>`).join('')}
+  <div class="esc"><b style="font-size:18px">${spicy()?'Escape kit':'Make next year easy'}</b><ol><li>Send your plays to <a href="https://listenbrainz.org/add-data/" target="_blank" rel="noopener">ListenBrainz</a> from any app, so next year's recap works anywhere.</li><li>Moving apps? Playlist movers like <a href="https://www.tunemymusic.com/" target="_blank" rel="noopener">TuneMyMusic</a> bring your playlists along.</li><li>Pass this on: a friend's recap is one username away.</li></ol></div>
+  <div class="acts"><button class="p" data-act="share">Share my liner notes</button><button data-act="copy">Copy text</button><button data-act="replay">Read again</button><button data-act="close">Start over</button></div>
   <p class="small" style="opacity:.75">“Official site &amp; links” opens the artist's MusicBrainz page, which lists their homepage, shops and socials.</p>`,'fin');
  return{pages:P.map((x,i)=>x.html+`<footer class="pf"><span>LN-${y}</span><span>p. ${i+1} / ${P.length}</span></footer></section>`),dark:P.map(x=>x.dark),S,p,plat,paid,graph};
 }
@@ -622,7 +664,7 @@ let st;track.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{
 prog.addEventListener('animationend',()=>{if(!paused&&idx<N-1)go(idx+1)});
 track.addEventListener('click',e=>{
  const act=e.target.closest('[data-act]');
- if(act){const a=act.dataset.act;if(a==='replay')go(0);if(a==='close')closeStory();if(a==='copy')copySummary();return}
+ if(act){const a=act.dataset.act;if(a==='replay')go(0);if(a==='close')closeStory();if(a==='copy')copySummary();if(a==='share')shareSummary();return}
  const nd=e.target.closest('.nd');if(nd){showNode(nd,+nd.dataset.i);return}
  if(e.target.closest('a,button,[data-fin],.map,.mapinfo,.legend,.recs'))return;
  const r=track.getBoundingClientRect();(e.clientX-r.left<r.width*.3)?go(idx-1):go(idx+1);
@@ -662,13 +704,25 @@ async function openStory(){
  try{localStorage.setItem('ln-who',who)}catch(e){}
 }
 function closeStory(){story.classList.remove('on');document.body.style.overflow='';track.innerHTML='';prog.innerHTML=''}
+async function shareSummary(){
+ const t=summaryText();
+ if(navigator.share){try{await navigator.share({title:'My liner notes',text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
+ copySummary();
+}
 async function copySummary(){
- const {S,p,plat,paid,graph}=CUR;
- const t=`My ${S.year} liner notes\nRunning time ${runTime(S.minutes)} · ${fmt(S.plays)} plays\nLineup: ${S.artists.slice(0,5).map(a=>a.name).join(', ')}\nOn repeat: ${S.tracks.slice(0,3).map(x=>`${x.name} (${x.artist})`).join(', ')}\n${graph&&graph.mode==='claude'?'My sound: '+graph.groups.filter(g=>g!=='Other').slice(0,4).join(', ')+'\n':''}Listener type: ${p?p.k:''}\nMy plays paid artists about ${money(paid)} on ${nameOf(plat)}. One Bandcamp album pays them more, so I'm buying some music this year.`;
+ const t=summaryText();
  try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy was blocked by the browser')}
+}
+function summaryText(){
+ const {S,p,plat,paid,graph}=CUR;
+ const t=`My ${S.year} liner notes\nRunning time ${runTime(S.minutes)} · ${fmt(S.plays)} plays\nLineup: ${S.artists.slice(0,5).map(a=>a.name).join(', ')}\nOn repeat: ${S.tracks.slice(0,3).map(x=>`${x.name} (${x.artist})`).join(', ')}\n${graph&&graph.mode==='claude'?'My sound: '+graph.groups.filter(g=>g!=='Other').slice(0,4).join(', ')+'\n':''}Listener type: ${p?p.k:''}\nMy plays paid artists about ${money(paid)} on ${nameOf(plat)}. One Bandcamp album pays them more, so I'm buying some music this year.\n${spicy()?'No ad profile, no AI filler. ':''}Make yours, from any music app, no account: ${SITE}`;
+ return t;
 }
 
 /* ===== Wiring ===== */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tone]');if(!b)return;TONE=b.dataset.tone;try{localStorage.setItem('ln-tone',TONE)}catch(_){}renderTone()});
+document.addEventListener('change',e=>{const c=e.target.closest('[data-cause]');if(!c)return;c.checked?PICKS.add(c.dataset.cause):PICKS.delete(c.dataset.cause);try{localStorage.setItem('ln-causes',[...PICKS].join(','))}catch(_){}});
+renderTone();renderCauses();
 $('#usesample').onclick=sample;
 $('#go').onclick=openStory;
 try{$('#who').value=localStorage.getItem('ln-who')||''}catch(e){}
