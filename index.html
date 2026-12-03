@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Self-hosting: put your free Last.fm API key (last.fm/api/account/create) in content below to switch on Connect. -->
+<meta name="lastfm-api-key" content="">
+<title>Liner Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a little punk; your year as the booklet inside a record sleeve, crediting everyone who played on it.
+   IDEA: a risograph-printed liner-notes booklet: cover, running time, lineup poster, tracklist with sides A and B, a sound map, a thank-you list.
+   PICTURE: overprinted riso shapes, a record, a festival-lineup poster, a sound map of genre islands, paper grain on every page.
+   COLOUR and TYPE: riso pink, blue, yellow, orange, teal on uncoated paper; Archivo stretched wide for display, Courier Prime for the credits.
+   LAYOUT: landing is one calm column, a "where do you listen" picker first; the story is a phone-shaped booklet you page through sideways. */
+:root{color-scheme:light dark;--bg:light-dark(#f2efe8,#141414);--ink:light-dark(#151515,#f1eee7);--soft:light-dark(#57534c,#b8b2a8);--line:light-dark(#d6d1c5,#363430);--card:light-dark(#fbfaf6,#1d1d1c);
+--pink:#ff48b0;--blue:#0078bf;--yel:#ffe800;--org:#ff6c2f;--teal:#00838a;--navy:#1d2b6b;--k:#161616;
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) var(--grain);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:125%;font-weight:900;line-height:1.05;text-wrap:balance;margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px) 64px}
+.mark{display:flex;align-items:center;gap:12px;font-weight:800;font-stretch:125%;font-size:18px}
+.mark svg{width:40px;height:40px}
+.hero{margin:28px 0 8px;font-size:clamp(34px,6.4vw,52px)}
+.hero em{font-style:normal;background:linear-gradient(transparent 58%,var(--yel) 58%);color:#151515;padding:0 .08em}
+.lede{color:var(--soft);max-width:62ch;margin:12px 0 28px}
+.step{font-size:clamp(22px,3.4vw,28px);margin:0 0 14px}
+.plats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.plats button{min-height:64px;border:2px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);font-weight:800;text-align:left;padding:10px 14px;line-height:1.2}
+.plats button small{display:block;font-weight:400;font-size:13px;color:var(--soft);margin-top:2px}
+.plats button[aria-pressed=true]{background:var(--yel);color:#151515;box-shadow:4px 4px 0 var(--pink)}
+.plats button[aria-pressed=true] small{color:#3d3a35}
+.guide{margin-top:18px;background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--blue);padding:22px}
+.guide h3{font-size:22px;margin-bottom:8px}
+.guide ol{list-style:decimal;margin:12px 0;padding-left:22px;display:grid;gap:8px}
+.guide p{margin:8px 0}
+.guide summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.tip{border-left:4px solid var(--pink);padding:6px 0 6px 12px;color:var(--soft);font-size:15px}
+.drop{display:grid;place-items:center;text-align:center;gap:6px;min-height:150px;border:2px dashed var(--soft);border-radius:14px;padding:20px;cursor:pointer;margin-top:16px}
+.drop.over{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 10%,transparent)}
+.drop b{font-size:18px}
+input[type=text],select,textarea{min-height:46px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:100px;font-size:14px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.big{min-height:56px;font-size:18px;padding:0 28px;background:var(--pink);color:#151515;border-color:#151515;box-shadow:4px 4px 0 var(--blue)}
+.status .btn.alt{color:#151515;border-color:#151515}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
+.links a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;text-decoration:none;font-weight:700;font-size:15px}
+.links a.got{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.links a span{font-weight:400;font-size:13px;color:var(--soft)}
+.connect{margin:14px 0;padding:14px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+pre.mail{white-space:pre-wrap;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 "Courier Prime",monospace}
+.sample{margin-top:14px;font-size:15px}
+.sample button{background:none;border:0;padding:0;font-weight:800;text-decoration:underline;color:var(--ink);min-height:44px}
+.status{margin-top:26px;padding:20px 22px;border-radius:16px;background:var(--yel) var(--grain);color:#151515;display:none;border:2px solid #151515}
+.status.on{display:block}
+.status .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.status label{font-size:13px;font-weight:700}
+.status select,.status input{background:#fff;color:#151515;border-color:#151515}
+.status .row{margin-top:14px}
+.err{color:#b0002a;font-weight:700}
+.fine{margin-top:36px;font-size:14px;color:var(--soft);border-top:2px solid var(--line);padding-top:16px}
+
+/* ---------- story ---------- */
+.story{position:fixed;inset:0;background:#0d0d0d;display:none;place-items:center;z-index:5}
+.story.on{display:grid}
+.frame{position:relative;height:100dvh;width:min(100vw,calc(100dvh*.6));overflow:hidden;background:#000}
+@media(min-width:700px){.frame{height:min(100dvh,880px);border-radius:10px;width:min(100vw,calc(min(100dvh,880px)*.58));box-shadow:0 0 0 1px #333}}
+.track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;padding:72px 24px 46px;display:flex;flex-direction:column;gap:12px;background-image:var(--grain)}
+.slide>*{position:relative}
+.slide>.shape{position:absolute;border-radius:50%;mix-blend-mode:multiply}
+.pf{position:absolute!important;left:24px;right:24px;bottom:14px;display:flex;justify-content:space-between;font:12px "Courier Prime",monospace;opacity:.75;border-top:1px solid currentColor;padding-top:6px}
+.prog{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:3}
+.prog i{flex:1;height:4px;border-radius:2px;background:rgba(120,120,120,.4);overflow:hidden;position:relative}
+.prog i::after{content:"";position:absolute;inset:0;background:#161616;transform:scaleX(0);transform-origin:left}
+.story.lightbar .prog i::after{background:#fff}
+.prog i.done::after{transform:scaleX(1)}
+.prog i.on::after{animation:fill 8s linear forwards}
+.story.paused .prog i.on::after{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+.ctl{position:absolute;top:24px;right:10px;display:flex;gap:4px;z-index:3}
+.ctl button,.side{width:44px;height:44px;border-radius:50%;border:0;background:rgba(22,22,22,.55);color:#fff;font-size:17px;font-weight:800;display:grid;place-items:center}
+.side{position:fixed;top:50%;transform:translateY(-50%);background:#fff;color:#111;display:none;z-index:6}
+@media(min-width:900px){.side{display:grid}}
+#prev{left:calc(50% - min(50vw,calc(min(100dvh,880px)*.29)) - 66px)}
+#next{right:calc(50% - min(50vw,calc(min(100dvh,880px)*.29)) - 66px)}
+.cr{font:700 15px "Courier Prime",monospace;margin:0}
+.huge{font-size:clamp(54px,18vw,100px);font-stretch:125%;font-weight:900;line-height:.92;letter-spacing:-.02em;overflow-wrap:anywhere}
+.mis{text-shadow:5px 4px 0 var(--mc,var(--pink))}
+.t2{font-size:clamp(28px,8vw,40px)}
+.sub{font-size:16px;max-width:34ch;margin:0}
+.small{font-size:13px;opacity:.85;margin:0}
+.grow{flex:1}
+.rise{opacity:0;transform:translateY(16px)}
+.slide.on .rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards}
+.slide.on .rise:nth-child(3){animation-delay:.1s}.slide.on .rise:nth-child(4){animation-delay:.2s}.slide.on .rise:nth-child(5){animation-delay:.3s}.slide.on .rise:nth-child(6){animation-delay:.4s}.slide.on .rise:nth-child(7){animation-delay:.5s}.slide.on .rise:nth-child(8){animation-delay:.6s}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rise{opacity:1;transform:none}.slide.on .rise{animation:none}.prog i.on::after{animation:none;transform:scaleX(1)}}
+.sticker{position:absolute!important;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900;font-stretch:125%;line-height:1.05;transform:rotate(-12deg);border:2px solid #161616}
+ol{margin:0;padding:0;list-style:none}
+.lineup{text-align:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 12px;font-stretch:125%;font-weight:900;line-height:1.05;margin-top:10px}
+.lineup span{overflow-wrap:anywhere}
+.lineup .d{color:var(--pink)}
+.tl{display:grid;gap:7px}
+.tl li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:0 8px;align-items:baseline}
+.tl .s{font:700 14px "Courier Prime",monospace}
+.tl .nm{font-weight:800;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.tl .by{grid-column:2;font-size:13px;opacity:.75}
+.tl .c{font:700 14px "Courier Prime",monospace;grid-row:1;grid-column:3}
+.side-h{font:700 13px "Courier Prime",monospace;border-bottom:1.5px solid currentColor;padding-bottom:3px;margin-top:4px}
+.map{width:100%;max-width:46vh;aspect-ratio:1;margin:0 auto;display:block}
+.map .nd{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border:1.5px solid #161616;border-radius:999px;padding:3px 10px;background:#fff}
+.legend i{width:11px;height:11px;border-radius:50%;border:1px solid #161616}
+.mapinfo{min-height:44px;font-size:14px;background:#fff;border:2px solid #161616;border-radius:12px;padding:8px 12px}
+.recs{display:grid;gap:8px}
+.recs li{background:#fff;color:#161616;border:2px solid #161616;border-radius:12px;padding:9px 12px}
+.recs b{font-size:16px}
+.recs .g{font:700 12px "Courier Prime",monospace;margin-left:6px}
+.recs p{margin:2px 0 4px;font-size:13px}
+.recs a{font-size:13px;font-weight:800;display:inline-block;min-height:28px}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;height:190px}
+.months div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;gap:4px;font:700 12px "Courier Prime",monospace}
+.months b{display:block;width:100%;border-radius:3px;background:var(--k)}
+.months .top b{background:var(--pink);box-shadow:3px 3px 0 var(--blue)}
+.clock{width:min(100%,290px);aspect-ratio:1;margin:0 auto;display:block}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats div{border:2px solid currentColor;border-radius:12px;padding:10px 12px}
+.stats b{display:block;font-stretch:125%;font-weight:900;font-size:26px;line-height:1.05}
+.stats span{font-size:13px}
+.traits{display:grid;gap:8px}
+.traits div{background:#fff;color:#151515;border:2px solid #151515;border-radius:12px;padding:9px 12px;font-size:14px}
+.traits b{display:block;font-size:15px}
+.pay{display:grid;gap:5px}
+.pay li{display:grid;grid-template-columns:100px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.pay .bar{height:16px;background:#161616;border-radius:2px}
+.pay .me .bar{background:var(--pink);box-shadow:2px 2px 0 var(--blue)}
+.pay .v{text-align:right;font-family:"Courier Prime",monospace;white-space:nowrap}
+.callout{background:var(--yel);color:#161616;border:2px solid #161616;border-radius:12px;padding:10px 12px;font-size:14px}
+.callout b{font-size:16px}
+.scr{overflow-y:auto}.fin{overflow-y:auto;gap:14px;padding-bottom:58px}
+.fin .pf,.scr .pf{position:relative!important;left:auto;right:auto;bottom:auto;margin-top:8px}
+.fin .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fin .sum div{border:2px solid #151515;border-radius:12px;padding:9px 12px;background:#fff}
+.fin .sum b{display:block;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.fin .sum span{font-size:12px;color:#555}
+.fin .sum .wide{grid-column:1/-1;background:var(--yel)}
+.sup{display:grid;gap:8px}
+.sup li{border:2px solid #151515;border-radius:12px;padding:10px 12px;background:#fff}
+.sup .nm{font-weight:800;font-size:17px;overflow-wrap:anywhere}
+.sup .pl{font:13px "Courier Prime",monospace;color:#444}
+.sup .ln{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sup .ln a{min-height:38px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;border:2px solid #151515}
+.sup .ln a.bc{background:var(--blue);color:#fff;border-color:var(--blue)}
+.give{border-radius:14px;padding:16px;background:var(--pink);color:#151515;border:2px solid #151515;box-shadow:4px 4px 0 var(--blue)}
+.give a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-top:10px;border-radius:999px;background:#151515;color:#fff;font-weight:800;text-decoration:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #151515;background:#fff;color:#151515;font-weight:800}
+.acts button.p{background:#151515;color:#fff}
+.src{font-size:12px;opacity:.8;margin:0}
+.src a{font-weight:700}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#151515;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;z-index:9;display:none}
+.toast.on{display:block}
+</style>
+</head>
+<body>
+<main class="wrap" id="land">
+  <div class="mark">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="20" r="15" fill="#ff48b0"/><circle cx="23" cy="20" r="15" fill="#0078bf" style="mix-blend-mode:multiply"/><circle cx="20" cy="20" r="3.5" fill="#ffe800"/></svg>
+    Liner Notes
+  </div>
+  <h1 class="hero">Your year in music, <em>credited</em> to the people who made it.</h1>
+  <p class="lede">An open-source yearly recap for any music service. It maps how your artists connect, shows what your plays actually paid them, and ends with a thank-you list of ways to support them directly.</p>
+
+  <h2 class="step">Where do you listen?</h2>
+  <div class="plats" id="plats"></div>
+  <section class="guide" id="guide" aria-live="polite"></section>
+  <p class="sample">Just looking? <button id="usesample">Play a sample year</button> with real independent artists.</p>
+
+  <section class="status" id="status" aria-live="polite">
+    <div id="statmsg"></div>
+    <div class="grid">
+      <div><label for="year">Year</label><select id="year"></select></div>
+      <div><label for="plat">Mostly listened on</label><select id="plat"></select></div>
+      <div><label for="who">Your name (optional)</label><input id="who" type="text" autocomplete="off"></div>
+    </div>
+    <div class="row"><button class="btn big" id="go">Play my year</button><button class="btn alt" id="skip" hidden>Skip the map</button><span id="gomsg" class="note" style="color:#151515"></span></div>
+  </section>
+
+  <p class="fine">Everything is read in your browser and nothing is stored on a server. Connect reads only your public play history, by username. The sound map is drawn by Claude from your top artists when you press Play; without it, Liner Notes groups artists you play back to back. Plays under 30 seconds are skipped. Per-stream payouts are published estimates, with sources on the payouts page.</p>
+</main>
+
+<div class="story" id="story" aria-roledescription="story">
+  <button class="side" id="prev" aria-label="Previous page">‹</button>
+  <div class="frame">
+    <div class="prog" id="prog"></div>
+    <div class="ctl"><button id="pause" aria-label="Pause">❚❚</button><button id="close" aria-label="Close">✕</button></div>
+    <div class="track" id="track"></div>
+  </div>
+  <button class="side" id="next" aria-label="Next page">›</button>
+</div>
+<div class="toast" id="toast"></div>
+<input id="file" type="file" multiple accept=".zip,.json,.jsonl,.csv,.xlsx,.txt" hidden>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const pct=x=>Math.round(x*100)+'%';
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const money=v=>'$'+(v>=100?fmt(v):v.toFixed(2));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const hr=h=>h===0?'midnight':h===12?'noon':(h%12)+(h<12?' am':' pm');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+
+/* ===== Payout estimates, USD per stream: Benn Jordan's analysis of 2024 royalty statements, reported by MusicRadar, 7 Jan 2025 ===== */
+const RATES=[['qobuz','Qobuz',.0136],['amazon','Amazon Music',.0096],['tidal','TIDAL',.0078],['deezer','Deezer',.007],['apple','Apple Music',.0061],['spotify','Spotify',.0029],['youtube','YouTube Music',.0027]];
+const rateOf=k=>(RATES.find(r=>r[0]===k)||RATES[5])[2];
+const nameOf=k=>(RATES.find(r=>r[0]===k)||RATES[5])[1];
+
+/* ===== Import guides per platform ===== */
+/* ===== Direct connections (work when the page is hosted on the open web; a Claude preview blocks them) ===== */
+const LASTFM_KEY=(document.querySelector('meta[name="lastfm-api-key"]')||{}).content||'';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function getJSON(url){
+ for(let a=0;a<4;a++){let r;try{r=await fetch(url)}catch(e){throw{code:'blocked'}}
+  if(r.status===429||r.status>=500){await sleep(1500*(a+1));continue}
+  const j=await r.json().catch(()=>({}));
+  if(j&&j.error===29){await sleep(1500*(a+1));continue}
+  return {status:r.status,j}}
+ throw{code:'busy'};
+}
+const CONNECTORS={
+ lastfm:{name:'Last.fm',async pull(user,year,onP){
+  if(!LASTFM_KEY)throw{code:window.claude?'blocked':'nokey'};
+  const from=Math.floor(new Date(year,0,1)/1000),to=Math.floor(new Date(year+1,0,1)/1000);let page=1,pages=1,n=0;
+  do{const {j}=await getJSON(`https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(user)}&api_key=${encodeURIComponent(LASTFM_KEY)}&format=json&limit=200&from=${from}&to=${to}&page=${page}`);
+   if(j.error)throw{code:j.error===6?'nouser':j.error===17?'private':'lfm',message:j.message};
+   const rt=j.recenttracks||{};pages=Math.max(1,+((rt['@attr']||{}).totalPages)||1);
+   for(const t of [].concat(rt.track||[])){if(!t.date||(t['@attr']&&t['@attr'].nowplaying))continue;
+    const ar=t.artist||{};LISTENS.push({artist:ar['#text']||ar.name,track:t.name,ts:+t.date.uts*1000,mbid:ar.mbid||undefined});n++}
+   onP(`Page ${page} of ${pages} · ${fmt(n)} plays`,page/pages);page++;if(page<=pages)await sleep(220)}while(page<=pages);
+  return n}},
+ listenbrainz:{name:'ListenBrainz',async pull(user,year,onP){
+  const min=Math.floor(new Date(year,0,1)/1000);let max=Math.floor(Math.min(Date.now(),+new Date(year+1,0,1))/1000),n=0;
+  for(let g=0;g<400;g++){const {status,j}=await getJSON(`https://api.listenbrainz.org/1/user/${encodeURIComponent(user)}/listens?max_ts=${max}&count=1000`);
+   if(status===404)throw{code:'nouser'};const L=(j.payload&&j.payload.listens)||[];if(!L.length)break;let stop=false;
+   for(const l of L){if(l.listened_at<min){stop=true;continue}const m=l.track_metadata||{},mm=m.mbid_mapping||{},i=m.additional_info||{};
+    LISTENS.push({artist:m.artist_name,track:m.track_name,ts:l.listened_at*1000,ms:i.duration_ms||0,mbid:(mm.artist_mbids||i.artist_mbids||[])[0]});n++}
+   max=L[L.length-1].listened_at;onP(`${fmt(n)} plays so far`,null);if(stop)break;await sleep(250)}
+  return n}},
+};
+const thisYear=new Date().getFullYear();
+const connectHTML=(svc,label)=>`<div class="connect" data-svc="${svc}"><label for="cu-${svc}"><b>Your ${label} username</b></label>
+ <div class="row" style="margin-top:6px"><input id="cu-${svc}" type="text" autocomplete="username" spellcheck="false" placeholder="${label} username" style="flex:1 1 200px">
+ <select id="cy-${svc}" aria-label="Year" style="width:110px">${[0,1,2,3,4].map(i=>`<option>${thisYear-i}</option>`).join('')}</select>
+ <button class="btn" data-pull="${svc}">Connect</button></div><p class="note" id="cm-${svc}" aria-live="polite"></p><div class="bar" id="cb-${svc}" hidden><i></i></div></div>`;
+const LFM_STEPS=(svc,how)=>`<ol><li>Make a free account at <a href="https://www.last.fm/join" target="_blank" rel="noopener">last.fm</a>, if you don't have one.</li><li>${how} From then on, every play is logged automatically, on all your devices.</li><li>Type your Last.fm username below and press Connect. Liner Notes pulls your plays straight from Last.fm.</li></ol>${connectHTML('lastfm','Last.fm')}`;
+const PLATS=[
+ {k:'qobuz',n:'Qobuz',s:'connect via Last.fm',rate:'qobuz',drop:false,h:'Qobuz, connected through Last.fm',body:`<p>Qobuz doesn't share listening history with other apps, but it can send every play to Last.fm. Connect it once, and Liner Notes reads your year from there.</p>${LFM_STEPS('qobuz','In the Qobuz desktop app or at <a href="https://play.qobuz.com" target="_blank" rel="noopener">play.qobuz.com</a>, open your account settings and connect Last.fm under your linked accounts.')}<p class="tip">Listening through Roon or Audirvāna? Turn on Last.fm there too.</p>`},
+ {k:'spotify',n:'Spotify',s:'data download',rate:'spotify',drop:true,h:'Spotify: take your history with you',body:`<ol><li>Open <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">spotify.com/account/privacy</a> and tick <b>Extended streaming history</b>.</li><li>Confirm the email. Spotify says it can take up to 30 days to send.</li><li>Drop the zip it sends you below, without unpacking it.</li></ol><p class="tip">Do this before you cancel. It's your whole history, and it gives Liner Notes exact minutes. Spotify doesn't let new apps read listening history by sign-in.</p>`},
+ {k:'apple',n:'Apple Music',s:'privacy export',rate:'apple',drop:true,h:'Apple Music',body:`<ol><li>Go to <a href="https://privacy.apple.com" target="_blank" rel="noopener">privacy.apple.com</a> and choose <b>Request a copy of your data</b>.</li><li>Tick <b>Apple Media Services information</b> and send the request.</li><li>When Apple's email arrives, drop the zip below.</li></ol><p class="tip">Apple's export format changes now and then. Apps that log to Last.fm also work with Apple Music, and then the Last.fm connection is quicker.</p>`},
+ {k:'tidal',n:'TIDAL',s:'connect via Last.fm',rate:'tidal',drop:false,h:'TIDAL, connected through Last.fm',body:LFM_STEPS('tidal',"Connect Last.fm in TIDAL's settings.")},
+ {k:'deezer',n:'Deezer',s:'via Last.fm or data request',rate:'deezer',drop:true,h:'Deezer',body:`<p><b>Quickest:</b> link Last.fm in Deezer's settings, then connect below.</p>${connectHTML('lastfm','Last.fm')}<p><b>Or</b> request your data: at deezer.com open Account settings, Private information, Personal data, <b>Request my data</b>, and drop the download below.</p>`},
+ {k:'youtube',n:'YouTube Music',s:'Google Takeout',rate:'youtube',drop:true,h:'YouTube Music',body:`<ol><li>Open <a href="https://takeout.google.com" target="_blank" rel="noopener">takeout.google.com</a>, press <b>Deselect all</b>, then tick <b>YouTube and YouTube Music</b>.</li><li>In its options, keep only <b>history</b>, and set the history format to <b>JSON</b> (the default, HTML, won't work).</li><li>Drop the zip or the watch-history.json file below.</li></ol>`},
+ {k:'lastfm',n:'Last.fm',s:'connect',rate:null,drop:false,h:'Last.fm',body:`<p>Type your username and press Connect. Liner Notes pulls your plays straight from Last.fm.</p>${connectHTML('lastfm','Last.fm')}<p class="tip">Afterwards, set &ldquo;Mostly listened on&rdquo; to the service your plays came from, so the payouts page is right.</p>`},
+ {k:'listenbrainz',n:'ListenBrainz',s:'connect',rate:null,drop:true,h:'ListenBrainz',body:`<p>Type your username and press Connect. Liner Notes pulls your listens straight from ListenBrainz.</p>${connectHTML('listenbrainz','ListenBrainz')}<p class="note">Or drop the zip from <a href="https://listenbrainz.org/settings/export/" target="_blank" rel="noopener">listenbrainz.org/settings/export</a> below.</p>`},
+ {k:'self',n:'Plex, Jellyfin, Navidrome',s:'via ListenBrainz or Last.fm',rate:null,drop:false,h:'Your own music server',body:`<p>Turn on ListenBrainz or Last.fm logging in your server or player (Navidrome and Jellyfin support it built in or by plugin; Plexamp supports Last.fm). Then connect:</p>${connectHTML('listenbrainz','ListenBrainz')}${connectHTML('lastfm','Last.fm')}`},
+ {k:'other',n:'Something else',s:'any CSV',rate:null,drop:true,h:'Any other source',body:`<p>Drop any CSV with columns for artist, track and date. Liner Notes recognises common column names, such as those from Last.fm export tools, Apple, Deezer and Spotify.</p>`},
+];
+let PLAT=null;
+const dropHTML=()=>`<div class="drop" id="drop" role="button" tabindex="0"><b>Drop your files here</b><span>or tap to choose them (.zip, .json, .csv, .xlsx). Several at once is fine.</span></div>`;
+function renderPlats(){
+ $('#plats').innerHTML=PLATS.map(p=>`<button data-k="${p.k}" aria-pressed="${PLAT===p.k}">${p.n}<small>${p.s}</small></button>`).join('');
+ const p=PLATS.find(x=>x.k===PLAT),g=$('#guide');
+ if(!p){g.innerHTML=`<p style="margin:0">Pick the service you use most. Last.fm and ListenBrainz connect with just a username; other services need a one-time data download.</p>`+dropHTML();return}
+ g.innerHTML=`<h3>${p.h}</h3>${p.body}${p.drop?dropHTML():''}`;
+ g.querySelectorAll('.connect input').forEach(i=>{try{i.value=localStorage.getItem('ln-'+i.id)||''}catch(e){}});
+}
+const ERR={blocked:"This preview inside Claude isn't allowed to contact other sites, so Connect works only on the hosted version of Liner Notes.",nokey:"Connect isn't switched on in this copy yet: it needs a free Last.fm API key in its settings.",nouser:"That username wasn't found. Check the spelling.",private:"Your profile hides recent listening. Turn off “Hide recent listening” in your Last.fm privacy settings and try again.",busy:"The service is busy. Wait a minute and try again.",lfm:"Last.fm returned an error. Try again in a minute."};
+async function pull(svc,box){
+ const user=box.querySelector('input').value.trim(),year=+box.querySelector('select').value,msg=box.querySelector('.note'),bar=box.querySelector('.bar'),btn=box.querySelector('button');
+ if(!user){msg.textContent='Type your username first.';msg.className='note err';return}
+ try{localStorage.setItem('ln-'+box.querySelector('input').id,user)}catch(e){}
+ if(SAMPLE){LISTENS=[];SRC.clear();SAMPLE=false}
+ btn.disabled=true;msg.className='note';msg.textContent='Connecting…';bar.hidden=false;bar.firstChild.style.width='4%';
+ const before=LISTENS.length;
+ try{const n=await CONNECTORS[svc].pull(user,year,(t,f)=>{msg.textContent=t;bar.firstChild.style.width=f==null?'60%':Math.max(4,f*100)+'%'});
+  SRC.add(CONNECTORS[svc].name+' ('+user+')');msg.textContent=n?`Connected: ${fmt(n)} plays from ${year}.`:`Connected, but there are no plays logged in ${year}.`;bar.firstChild.style.width='100%';
+  refreshStatus([]);if(n)$('#year').value=year;$('#status').scrollIntoView({behavior:'smooth',block:'center'})}
+ catch(e){LISTENS.length=before;msg.className='note err';msg.textContent=ERR[(e&&e.code)||'lfm']||ERR.lfm;bar.hidden=true}
+ btn.disabled=false;
+}
+$('#plats').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;PLAT=b.dataset.k;renderPlats();const p=PLATS.find(x=>x.k===PLAT);if(p.rate)$('#plat').value=p.rate});
+const guide=$('#guide');
+guide.addEventListener('click',async e=>{
+ const pb=e.target.closest('[data-pull]');if(pb){pull(pb.dataset.pull,pb.closest('.connect'));return}
+ if(e.target.closest('#drop')){$('#file').click();return}
+ const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText($('#'+c.dataset.copy).textContent);toast('Copied')}catch(_){toast('Copy was blocked; select the text instead')}}});
+guide.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.connect input')){e.preventDefault();e.target.closest('.connect').querySelector('[data-pull]').click();return}if(e.target.id==='drop'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('#file').click()}});
+['dragenter','dragover'].forEach(t=>guide.addEventListener(t,e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}}));
+['dragleave','drop'].forEach(t=>guide.addEventListener(t,e=>{const d=e.target.closest('#drop');if(d){e.preventDefault();d.classList.remove('over')}}));
+guide.addEventListener('drop',e=>{if(e.target.closest('#drop')&&e.dataTransfer.files.length)takeFiles([...e.dataTransfer.files])});
+$('#file').addEventListener('change',e=>{if(e.target.files.length)takeFiles([...e.target.files]);e.target.value=''});
+function takeFiles(f){if(SAMPLE){LISTENS=[];SRC.clear();SAMPLE=false}ingestFiles(f)}
+
+/* ===== Source layer =====
+   Each adapter turns one format into normalized listens:
+   {artist, track, ts (ms), ms? (duration played), mbid? (artist MusicBrainz id)}. Add a source by adding an adapter. */
+let LISTENS=[],AGG=null,SAMPLE=false,detectedPlat=null;const SRC=new Set();
+const tsOf=v=>typeof v==='number'?(v<1e11?v*1000:v):Date.parse(v);
+const ADAPTERS=[
+ {name:'Spotify',plat:'spotify',test:a=>a[0]&&'master_metadata_track_name' in a[0],
+  map:r=>r.master_metadata_track_name&&r.ms_played>=30000?{artist:r.master_metadata_album_artist_name,track:r.master_metadata_track_name,ts:Date.parse(r.ts),ms:r.ms_played}:null},
+ {name:'Spotify',plat:'spotify',test:a=>a[0]&&'artistName' in a[0]&&'msPlayed' in a[0],
+  map:r=>r.trackName&&r.msPlayed>=30000?{artist:r.artistName,track:r.trackName,ts:Date.parse(String(r.endTime).replace(' ','T')+'Z'),ms:r.msPlayed}:null},
+ {name:'ListenBrainz',test:a=>a[0]&&a[0].track_metadata,
+  map:r=>{const m=r.track_metadata||{},i=m.additional_info||{},mm=m.mbid_mapping||{};return{artist:m.artist_name,track:m.track_name,ts:tsOf(r.listened_at),ms:i.duration_ms||(i.duration?i.duration*1000:0),mbid:(mm.artist_mbids||i.artist_mbids||[])[0]}}},
+ {name:'YouTube Music',plat:'youtube',test:a=>a.some(r=>r&&r.header==='YouTube Music'),
+  map:r=>r&&r.header==='YouTube Music'&&r.subtitles&&r.subtitles[0]?{artist:r.subtitles[0].name.replace(/ - Topic$/,''),track:String(r.title).replace(/^Watched /,''),ts:Date.parse(r.time)}:null},
+];
+function fromArray(a){
+ const ad=ADAPTERS.find(x=>{try{return x.test(a)}catch(e){return false}});if(!ad)return 0;
+ let n=0;for(const r of a){let l;try{l=ad.map(r)}catch(e){l=null}if(l&&l.artist&&l.track&&isFinite(l.ts)){LISTENS.push(l);n++}}
+ if(n){SRC.add(ad.name);if(ad.plat)detectedPlat=ad.plat}return n;
+}
+function fromLBStats(o){
+ const p=o&&o.payload;if(!p)return null;
+ AGG=AGG||{artists:[],tracks:[],hours:null,months:null,got:new Set()};
+ if(p.artists){AGG.artists=p.artists.map(a=>({name:a.artist_name,plays:a.listen_count,mbid:a.artist_mbid||(a.artist_mbids||[])[0]}));AGG.uniqueArtists=p.total_artist_count;AGG.got.add('artists');AGG.to=p.to_ts}
+ if(p.recordings){AGG.tracks=p.recordings.map(r=>({name:r.track_name,artist:r.artist_name,plays:r.listen_count}));AGG.uniqueTracks=p.total_recording_count;AGG.got.add('recordings');AGG.to=AGG.to||p.to_ts}
+ if(p.listening_activity){const la=p.listening_activity;const y=Math.max(...la.map(x=>new Date(x.from_ts*1000).getUTCFullYear()));AGG.months=Array(12).fill(0);
+  for(const x of la){const d=new Date((x.from_ts+43200)*1000);if(d.getUTCFullYear()===y)AGG.months[d.getUTCMonth()]+=x.listen_count}AGG.year=y;AGG.got.add('listening-activity')}
+ if(p.daily_activity){AGG.hours=Array(24).fill(0);for(const day in p.daily_activity)for(const h of p.daily_activity[day])AGG.hours[h.hour]+=h.listen_count;AGG.got.add('daily-activity')}
+ if(!AGG.got.size)return null;SRC.add('ListenBrainz');return AGG;
+}
+function parseDate(v){
+ if(v==null)return NaN;v=String(v).trim();
+ if(/^\d{9,10}$/.test(v))return +v*1000;if(/^\d{12,13}$/.test(v))return +v;
+ if(/^\d{8}$/.test(v))return new Date(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),12).getTime();
+ const m=v.match(/^(\d{1,2}) (\w{3})\w* (\d{4}),? (\d{1,2}):(\d{2})/);
+ if(m){const mi=MON.findIndex(x=>x.toLowerCase()===m[2].toLowerCase());if(mi>=0)return Date.UTC(+m[3],mi,+m[1],+m[4],+m[5])}
+ return Date.parse(/^\d{4}-\d\d-\d\d \d/.test(v)?v.replace(' ','T'):v);
+}
+function csvRows(t){
+ const first=t.split('\n')[0];const d=[',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+ const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===d){row.push(f);f=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+  else f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}
+ return rows.filter(r=>r.some(x=>x.trim()));
+}
+function fromCSV(t,label){
+ const rows=csvRows(t);if(rows.length<2)return 0;
+ const h=rows[0].map(x=>x.trim().toLowerCase()),fi=re=>h.findIndex(x=>re.test(x));
+ let ia=fi(/^(artist|artist name|artist_name|artistname|container artist name|artists?)$/),it=fi(/^(track|song|title|track name|song name|track_name|track title|song title|trackname)$/),
+     idesc=fi(/^track description$/),id=fi(/^(uts|date|time|timestamp|played_at|utc_time|date played|listened_at|event start timestamp|play date utc|last played)$/),
+     im=fi(/^(ms_played|msplayed|play duration milliseconds|media duration in milliseconds)$/),isec=fi(/^listening time$/),ic=fi(/^play count$/),ib=fi(/^artist_mbid$/),start=1,name='CSV';
+ if(ia<0)ia=fi(/artist/);
+ if(ia<0&&idesc<0){if(rows[0].length>=4&&!isNaN(parseDate(rows[0][3]))){ia=0;it=2;id=3;start=0;name='Last.fm'}else return 0}
+ if(h.includes('uts'))name='Last.fm';
+ if((it<0&&idesc<0)||id<0)return 0;
+ let n=0;
+ for(const r of rows.slice(start)){
+  let artist=ia>=0?(r[ia]||'').trim():'',track=it>=0?(r[it]||'').trim():'';
+  if(!artist&&idesc>=0){const s=(r[idesc]||'').split(' - ');artist=s.shift().trim();track=s.join(' - ').trim()}
+  const ts=parseDate(r[id]),ms=im>=0?+r[im]||0:isec>=0?(+r[isec]||0)*1000:0;
+  if(ms&&ms<30000&&ic<0)continue;
+  if(!artist||!track||!isFinite(ts))continue;
+  const reps=ic>=0?Math.min(200,Math.max(1,parseInt(r[ic])||1)):1,per=ms/reps;
+  for(let k=0;k<reps;k++){LISTENS.push({artist,track,ts:ts+k*1000,ms:per,mbid:ib>=0?r[ib]:undefined});n++}
+ }
+ if(n)SRC.add(label||name);return n;
+}
+function ingestText(t,label){
+ t=t.replace(/^﻿/,'').trim();if(!t)return 0;
+ if(t[0]==='['||t[0]==='{'){
+  try{const o=JSON.parse(t);if(Array.isArray(o))return fromArray(o);if(fromLBStats(o))return -1;if(Array.isArray(o.listens))return fromArray(o.listens);if(o.payload&&o.payload.listens)return fromArray(o.payload.listens);return 0}
+  catch(e){const arr=[];for(const line of t.split('\n')){const s=line.trim();if(!s)continue;try{arr.push(JSON.parse(s))}catch(_){}}return arr.length?fromArray(arr):0}
+ }
+ return fromCSV(t,label);
+}
+const libs={};
+function lib(url,glob){return libs[url]||(libs[url]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=url;s.onload=()=>ok(window[glob]);s.onerror=()=>no(new Error('load'));document.head.appendChild(s)}))}
+const zipLib=()=>lib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','JSZip');
+const xlsxLib=()=>lib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX');
+async function ingestXlsx(buf){const X=await xlsxLib();const wb=X.read(buf,{type:'array'});let n=0;
+ for(const s of wb.SheetNames){const k=fromCSV(X.utils.sheet_to_csv(wb.Sheets[s]),'Deezer');if(k>0){n+=k;detectedPlat='deezer'}}return n}
+async function ingestFiles(files){
+ const msg=$('#statmsg');showStatus();msg.textContent='Reading…';const skipped=[];
+ for(const f of files){
+  try{
+   if(/\.zip$/i.test(f.name)){const JSZip=await zipLib();const z=await JSZip.loadAsync(f);
+    let entries=Object.values(z.files).filter(e=>!e.dir&&/\.(json|jsonl|csv|xlsx)$/i.test(e.name)&&!/(userdata|identity|payments|inferences|feedback|user\.json|playlist|follow|library|search|pins|marquee|wrapped)/i.test(e.name));
+    if(entries.some(e=>/apple/i.test(e.name)))entries=entries.filter(e=>!/apple/i.test(e.name)||/play (history|activity)/i.test(e.name));
+    if(entries.some(e=>/Daily Tracks/i.test(e.name)))entries=entries.filter(e=>!/Play Activity/i.test(e.name));
+    let i=0,got=0;for(const e of entries){i++;msg.textContent=`Reading ${f.name}: ${i} of ${entries.length} files`;
+     const ap=/apple/i.test(e.name);const n=/\.xlsx$/i.test(e.name)?await ingestXlsx(await e.async('uint8array')):ingestText(await e.async('string'),ap?'Apple Music':undefined);
+     if(n>0){got+=n;if(ap)detectedPlat='apple'}else if(n<0)got++}
+    if(!got)skipped.push(f.name)}
+   else if(/\.xlsx$/i.test(f.name)){if(!(await ingestXlsx(new Uint8Array(await f.arrayBuffer()))))skipped.push(f.name)}
+   else{const n=ingestText(await f.text());if(n===0)skipped.push(f.name)}
+  }catch(e){skipped.push(f.name)}
+ }
+ if(detectedPlat&&!PLAT)$('#plat').value=detectedPlat;
+ refreshStatus(skipped);
+}
+
+/* ===== Sample year ===== */
+const SAMPLE_A=[['First Aid Kit',['Emmylou','My Silver Lining',"The Lion's Roar"]],['Little Simz',['Venom','Introvert','Gorilla']],['Khruangbin',['Maria También','Time (You and I)','People Everywhere (Still Alive)']],['José González',['Heartbeats','Crosses','Stay Alive']],['Robyn',['Dancing On My Own','Honey','Call Your Girlfriend']],['Mdou Moctar',['Afrique Victime','Tala Tannam']],['Fever Ray',['If I Had a Heart','Keep the Streets Empty for Me']],['Arooj Aftab',['Mohabbat','Udhero Na']],['Kokoroko',['Abusey Junction']],['Nils Frahm',['Says','Ambre']],['Black Country, New Road',['Track X','Concorde']],['The Tallest Man on Earth',['The Gardener','King of Spain']],['Ólafur Arnalds',['Saman','Near Light']],['Jungle',["Busy Earnin'",'Back On 74']],['Sault',['Wildfires','Free']],['Lykke Li',['I Follow Rivers','Little Bit']]];
+const SAMPLE_TAIL=['Ane Brun','Sudan Archives','Tinariwen','Nala Sinephro','Yaeji','Hermanos Gutiérrez','Ezra Collective','Snapped Ankles','Kelly Lee Owens','Lankum'];
+const SAMPLE_META={mode:'claude',genres:{'First Aid Kit':'Folk','José González':'Folk','The Tallest Man on Earth':'Folk','Ane Brun':'Folk','Lankum':'Folk','Robyn':'Electronic pop','Lykke Li':'Electronic pop','Fever Ray':'Electronic pop','Yaeji':'Electronic pop','Kelly Lee Owens':'Electronic pop','Khruangbin':'Soul & funk','Jungle':'Soul & funk','Sault':'Soul & funk','Sudan Archives':'Soul & funk','Little Simz':'UK jazz & rap','Kokoroko':'UK jazz & rap','Ezra Collective':'UK jazz & rap','Nala Sinephro':'UK jazz & rap','Mdou Moctar':'Desert & world','Tinariwen':'Desert & world','Hermanos Gutiérrez':'Desert & world','Nils Frahm':'Ambient & neoclassical','Ólafur Arnalds':'Ambient & neoclassical','Arooj Aftab':'Ambient & neoclassical','Black Country, New Road':'Post-punk','Snapped Ankles':'Post-punk'},
+ links:[['First Aid Kit','The Tallest Man on Earth'],['First Aid Kit','José González'],['José González','The Tallest Man on Earth'],['Robyn','Lykke Li'],['Robyn','Fever Ray'],['Lykke Li','Fever Ray'],['Fever Ray','Kelly Lee Owens'],['Yaeji','Kelly Lee Owens'],['Khruangbin','Hermanos Gutiérrez'],['Khruangbin','Mdou Moctar'],['Mdou Moctar','Tinariwen'],['Jungle','Sault'],['Sault','Little Simz'],['Sault','Sudan Archives'],['Kokoroko','Ezra Collective'],['Ezra Collective','Nala Sinephro'],['Nils Frahm','Ólafur Arnalds'],['Arooj Aftab','Nala Sinephro'],['José González','Ólafur Arnalds'],['Black Country, New Road','Snapped Ankles'],['Lankum','Ane Brun'],['Khruangbin','Jungle']],
+ recs:[{name:'Sharon Van Etten',genre:'Folk',because:'Big-hearted songwriting for fans of First Aid Kit and Lykke Li.'},{name:'Bombino',genre:'Desert & world',because:'Tuareg guitar in the same lineage as Mdou Moctar and Tinariwen.'},{name:'Sons of Kemet',genre:'UK jazz & rap',because:'London jazz with the drive of Kokoroko and Ezra Collective.'},{name:'Little Dragon',genre:'Electronic pop',because:'Swedish electronic pop that sits between Robyn and Fever Ray.'},{name:'Loyle Carner',genre:'UK jazz & rap',because:'Warm, jazz-tinged UK rap if Little Simz is on repeat.'},{name:'Hiatus Kaiyote',genre:'Soul & funk',because:'Loose, psychedelic soul for Khruangbin and Sault fans.'}]};
+function sample(){
+ let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const w=SAMPLE_A.map((_,i)=>1/Math.pow(i+1,.85)),W=sum(w);
+ const hw=[2,1,.6,.3,.2,.3,1,2.2,3,2.4,1.8,1.6,2,1.8,1.6,1.8,2.2,2.6,3,3.2,3.6,3.8,3.4,2.6],HW=sum(hw);
+ const y=new Date().getFullYear(),days=Math.max(30,Math.min(365,Math.floor((Date.now()-new Date(y,0,1))/864e5)));
+ const pick=(ws,tot)=>{let x=r()*tot;for(let i=0;i<ws.length;i++){x-=ws[i];if(x<=0)return i}return ws.length-1};
+ LISTENS=[];
+ for(let n=0;n<4600;n++){const a=SAMPLE_A[pick(w,W)];const ti=Math.floor(Math.pow(r(),1.6)*a[1].length);const d=Math.floor(r()*days);if(d>150&&d<240&&r()<.25)continue;
+  LISTENS.push({artist:a[0],track:a[1][ti],ts:new Date(y,0,1+d,pick(hw,HW),Math.floor(r()*60)).getTime(),ms:(170+r()*110)*1000})}
+ for(let n=0;n<360;n++){const a=SAMPLE_TAIL[Math.floor(r()*SAMPLE_TAIL.length)];LISTENS.push({artist:a,track:'Track '+(1+Math.floor(r()*6)),ts:new Date(y,0,1+Math.floor(r()*days),pick(hw,HW),5).getTime(),ms:200000})}
+ SRC.clear();SRC.add('Sample year');AGG=null;SAMPLE=true;$('#plat').value='spotify';refreshStatus([]);
+ $('#status').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ===== Status ===== */
+$('#plat').innerHTML=RATES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join('');$('#plat').value='spotify';
+function showStatus(){$('#status').classList.add('on')}
+function refreshStatus(skipped){
+ showStatus();const sel=$('#year');
+ const counts={};for(const l of LISTENS){const y=new Date(l.ts).getFullYear();counts[y]=(counts[y]||0)+1}
+ const years=Object.keys(counts).map(Number).filter(y=>y>1990).sort((a,b)=>b-a);
+ let html='';
+ if(LISTENS.length)html+=`<b>${fmt(LISTENS.length)} plays loaded</b> from ${esc([...SRC].join(', '))}${SAMPLE?' (made-up data)':''}.`;
+ if(AGG&&!LISTENS.length)html+=`<b>ListenBrainz stats loaded:</b> ${esc([...AGG.got].join(', '))}.`+(AGG.got.has('artists')&&AGG.got.has('recordings')?'':' Add top artists and top tracks to continue.');
+ if(skipped&&skipped.length)html+=`<div class="err">Couldn't find plays in: ${esc(skipped.slice(0,4).join(', '))}${skipped.length>4?'…':''}</div>`;
+ if(!LISTENS.length&&!AGG)html+=`<div class="err">No plays found yet. Check the steps for your service above.</div>`;
+ $('#statmsg').innerHTML=html;
+ if(LISTENS.length){sel.disabled=false;sel.innerHTML=years.map(y=>`<option value="${y}">${y} · ${fmt(counts[y])} plays</option>`).join('');const good=years.find(y=>counts[y]>=50);if(good)sel.value=good}
+ else{sel.innerHTML=`<option>${(AGG&&AGG.year)||new Date().getFullYear()}</option>`;sel.disabled=true}
+ $('#go').disabled=!(LISTENS.length||(AGG&&AGG.got.has('artists')&&AGG.got.has('recordings')));
+}
+
+/* ===== Summary ===== */
+function fromListens(year){
+ const L=LISTENS.filter(l=>new Date(l.ts).getFullYear()===year).sort((a,b)=>a.ts-b.ts);
+ const A=new Map,T=new Map,hours=Array(24).fill(0),months=Array(12).fill(0);let ms=0,msN=0;
+ for(const l of L){const k=l.artist.toLowerCase();let a=A.get(k);if(!a){a={name:l.artist,plays:0,mbid:l.mbid,firstTs:l.ts};A.set(k,a)}a.plays++;if(!a.mbid&&l.mbid)a.mbid=l.mbid;
+  const tk=k+'\u0000'+l.track.toLowerCase();let t=T.get(tk);if(!t){t={name:l.track,artist:l.artist,plays:0};T.set(tk,t)}t.plays++;
+  const d=new Date(l.ts);hours[d.getHours()]++;months[d.getMonth()]++;if(l.ms){ms+=l.ms;msN++}}
+ const plays=L.length,est=msN<plays*.5;
+ return{year,plays,minutes:est?plays*3.5:ms/60000*(plays/msN),est,artists:[...A.values()].sort((a,b)=>b.plays-a.plays),tracks:[...T.values()].sort((a,b)=>b.plays-a.plays),uniqueArtists:A.size,uniqueTracks:T.size,hours,months,exact:true,L};
+}
+function fromAgg(){const a=AGG,plays=a.months?sum(a.months):sum(a.artists.map(x=>x.plays));
+ return{year:a.year||new Date((a.to||Date.now()/1000)*1000).getFullYear(),plays,minutes:plays*3.5,est:true,artists:a.artists,tracks:a.tracks,uniqueArtists:a.uniqueArtists,uniqueTracks:a.uniqueTracks,hours:a.hours,months:a.months,exact:!!a.months}}
+function persona(S){
+ const P=S.plays||1,c=[],top=S.artists[0],tt=S.tracks[0];
+ if(top)c.push({k:'The Devotee',s:(top.plays/P)/.12,why:`${pct(top.plays/P)} of your plays went to ${top.name}.`,b:'You found your people and you stayed. Loyalty is its own kind of love letter.'});
+ if(S.uniqueArtists)c.push({k:'The Crate Digger',s:(S.uniqueArtists/P)/.15,why:`${fmt(S.uniqueArtists)} different artists in ${fmt(P)} plays.`,b:'Always flipping to the next record. Your ears are a passport with no empty pages.'});
+ if(tt)c.push({k:'The Repeat Button',s:(tt.plays/P)/.025,why:`“${tt.name}” alone: ${fmt(tt.plays)} plays.`,b:'When a song gets you, you let it. Again. And again.'});
+ if(S.hours&&sum(S.hours)){const H=sum(S.hours),nt=[22,23,0,1,2,3].reduce((s,i)=>s+S.hours[i],0)/H,mo=[5,6,7,8].reduce((s,i)=>s+S.hours[i],0)/H;
+  c.push({k:'The Night Shift',s:nt/.28,why:`${pct(nt)} of your listening happened between 10 pm and 4 am.`,b:'The world goes quiet and your headphones get loud.'});
+  c.push({k:'The Early Riser',s:mo/.16,why:`${pct(mo)} of your plays came before 9 am.`,b:'You soundtrack the sunrise before most people find their keys.'})}
+ return c.sort((a,b)=>b.s-a.s);
+}
+
+/* ===== Sound map: genres + relations ===== */
+let SAMPLER=null;
+(async()=>{try{if(window.claude&&typeof claude.use==='function')SAMPLER=await claude.use('sample')}catch(e){SAMPLER=null}})();
+const INK=['#ff48b0','#0078bf','#ffe800','#ff6c2f','#00838a','#765ba7','#9aa0a6'];
+async function askClaude(names){
+ const prompt=`You are a music librarian. Here are a listener's most-played artists this year, most played first:
+${JSON.stringify(names)}
+
+1. Give each artist one short genre label. Reuse labels so related artists share one; use 3 to 7 labels in total, each at most 3 words.
+2. List pairs of artists from this list that are musically close (similar sound, scene or influence). At most 3 pairs per artist. Use names exactly as given.
+3. Suggest 6 artists NOT in the list that this listener would likely enjoy. Prefer independent artists who sell their music directly (for example on Bandcamp). For each give a genre (one of your labels if it fits) and one short sentence of why, naming 1 or 2 artists from the list.
+
+If you don't recognise an artist, give your best guess. Answer with JSON only, no prose:
+{"genres":{"Artist":"Genre"},"links":[["Artist A","Artist B"]],"recs":[{"name":"","genre":"","because":""}]}`;
+ const r=await SAMPLER(prompt,{modelTier:'default'});
+ const m=String(r.text||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('no json');
+ return Object.assign(JSON.parse(m[0]),{mode:'claude'});
+}
+function coListen(S){
+ if(!S.L)return null;const n=Math.min(30,S.artists.length);const idx=new Map(S.artists.slice(0,n).map((a,i)=>[a.name.toLowerCase(),i]));const cnt=new Map;
+ for(let i=1;i<S.L.length;i++){const a=idx.get(S.L[i-1].artist.toLowerCase()),b=idx.get(S.L[i].artist.toLowerCase());if(a==null||b==null||a===b||S.L[i].ts-S.L[i-1].ts>30*60e3)continue;const k=a<b?a+'-'+b:b+'-'+a;cnt.set(k,(cnt.get(k)||0)+1)}
+ const per=Array(n).fill(0),links=[];
+ for(const [k] of [...cnt].filter(([,c])=>c>=2).sort((x,y)=>y[1]-x[1])){const [a,b]=k.split('-').map(Number);if(per[a]<3&&per[b]<3){links.push([a,b]);per[a]++;per[b]++}}
+ const adj=Array.from({length:n},()=>[]);links.forEach(([a,b])=>{adj[a].push(b);adj[b].push(a)});const lab=[...Array(n).keys()];
+ for(let it=0;it<8;it++)for(let i=0;i<n;i++){if(!adj[i].length)continue;const c={};adj[i].forEach(j=>c[lab[j]]=(c[lab[j]]||0)+1);c[lab[i]]=(c[lab[i]]||0)+.5;lab[i]=+Object.entries(c).sort((x,y)=>y[1]-x[1]||x[0]-y[0])[0][0]}
+ const genres={};S.artists.slice(0,n).forEach((a,i)=>{genres[a.name]=adj[i].length?`${S.artists[lab.findIndex(l=>l===lab[i])].name} circle`:'Solo spins'});
+ return{mode:'colisten',genres,links:links.map(([a,b])=>[S.artists[a].name,S.artists[b].name]),recs:[]};
+}
+function buildGraph(S,meta){
+ if(!meta)return null;
+ const nodes=S.artists.slice(0,30).map(a=>({name:a.name,plays:a.plays}));if(nodes.length<4)return null;
+ const look=new Map(nodes.map((n,i)=>[n.name.toLowerCase(),i]));const gmap={};for(const k in meta.genres||{})gmap[k.toLowerCase()]=String(meta.genres[k]).slice(0,32);
+ nodes.forEach(n=>n.genre=gmap[n.name.toLowerCase()]||'Other');
+ const tally={};nodes.forEach(n=>tally[n.genre]=(tally[n.genre]||0)+n.plays);
+ let groups=Object.keys(tally).sort((a,b)=>tally[b]-tally[a]);
+ if(groups.length>7){const keep=new Set(groups.filter(g=>g!=='Other').slice(0,6));nodes.forEach(n=>{if(!keep.has(n.genre))n.genre='Other'});groups=[...keep,'Other']}
+ if(groups.includes('Other'))groups=groups.filter(g=>g!=='Other').concat('Other');
+ nodes.forEach(n=>n.g=groups.indexOf(n.genre));
+ const edges=[],seen=new Set();for(const l of meta.links||[]){if(!Array.isArray(l))continue;const a=look.get(String(l[0]).toLowerCase()),b=look.get(String(l[1]).toLowerCase());if(a==null||b==null||a===b)continue;const k=Math.min(a,b)+'-'+Math.max(a,b);if(!seen.has(k)){seen.add(k);edges.push([a,b])}}
+ const inList=new Set(S.artists.map(a=>a.name.toLowerCase()));
+ const recs=(meta.recs||[]).filter(r=>r&&r.name&&!inList.has(String(r.name).toLowerCase())).slice(0,6).map(r=>({name:String(r.name).slice(0,60),genre:String(r.genre||'').slice(0,32),because:String(r.because||'').slice(0,160)}));
+ // layout: genre islands on a ring, then relax
+ const G=groups.length,W=600,maxP=nodes[0].plays;
+ const C=groups.map((g,k)=>G===1?{x:300,y:300}:{x:300+Math.cos(k/G*2*Math.PI-1.1)*200,y:305+Math.sin(k/G*2*Math.PI-1.1)*200});
+ nodes.forEach((n,i)=>{const c=C[n.g];n.x=c.x+Math.cos(i*2.4)*40;n.y=c.y+Math.sin(i*2.4)*40;n.r=9+Math.sqrt(n.plays/maxP)*32});
+ for(let it=0;it<340;it++){
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.1;const min=a.r+b.r+(a.g===b.g?8:44);if(d<min){const f=(min-d)/d*.5;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}}
+  for(const [i,j] of edges){const a=nodes[i],b=nodes[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.1,f=(d-(a.g===b.g?70:160))/d*.012;a.x+=dx*f;a.y+=dy*f;b.x-=dx*f;b.y-=dy*f}
+  for(const n of nodes){const c=C[n.g];n.x+=(c.x-n.x)*.04;n.y+=(c.y-n.y)*.04;n.x=Math.max(n.r+6,Math.min(W-n.r-6,n.x));n.y=Math.max(n.r+28,Math.min(W-n.r-6,n.y))}
+ }
+ return{nodes,edges,groups,recs,mode:meta.mode};
+}
+function mapSVG(g){
+ const blobs=g.groups.map((name,k)=>{const ns=g.nodes.filter(n=>n.g===k);if(!ns.length)return'';const cx=sum(ns.map(n=>n.x))/ns.length,cy=sum(ns.map(n=>n.y))/ns.length;const R=Math.max(...ns.map(n=>Math.hypot(n.x-cx,n.y-cy)+n.r))+14;
+  return`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${R.toFixed(1)}" fill="${INK[k]}" opacity=".28" style="mix-blend-mode:multiply"/>`}).join('');
+ const lines=g.edges.map(([i,j])=>{const a=g.nodes[i],b=g.nodes[j];return`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="#161616" stroke-width="1.8" ${a.g===b.g?'':'stroke-dasharray="6 5"'} opacity=".55"/>`}).join('');
+ const dots=g.nodes.map((n,i)=>`<circle class="nd" data-i="${i}" cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.r.toFixed(1)}" fill="${INK[n.g]}" stroke="#161616" stroke-width="2"><title>${esc(n.name)}</title></circle>`).join('');
+ const labs=g.nodes.slice(0,8).map(n=>{const t=n.name.length>16?n.name.slice(0,15)+'…':n.name;return`<text x="${n.x.toFixed(1)}" y="${(n.y-n.r-7).toFixed(1)}" text-anchor="middle" font-size="21" font-weight="800" font-family="Archivo,sans-serif" fill="#161616" stroke="#f2efe8" stroke-width="6" paint-order="stroke" pointer-events="none">${esc(t)}</text>`}).join('');
+ return`<svg class="map" viewBox="0 0 600 600" role="img" aria-label="Map of your top artists grouped by genre, with lines between similar artists">${blobs}${lines}${dots}${labs}</svg>`;
+}
+
+/* ===== Pages ===== */
+function clockSVG(h){
+ const m=Math.max(...h,1),cx=150,cy=150,r0=62,L=78;let out='';
+ h.forEach((v,i)=>{const a=(i/24)*Math.PI*2-Math.PI/2,len=6+(v/m)*L;out+=`<line x1="${(cx+Math.cos(a)*r0).toFixed(1)}" y1="${(cy+Math.sin(a)*r0).toFixed(1)}" x2="${(cx+Math.cos(a)*(r0+len)).toFixed(1)}" y2="${(cy+Math.sin(a)*(r0+len)).toFixed(1)}" stroke="${v===m?'#ff48b0':'#ffe800'}" stroke-width="9" stroke-linecap="round"/>`});
+ const lab=[[0,'12a'],[6,'6a'],[12,'12p'],[18,'6p']].map(([i,t])=>{const a=(i/24)*Math.PI*2-Math.PI/2;return`<text x="${(cx+Math.cos(a)*46).toFixed(1)}" y="${(cy+Math.sin(a)*46+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" font-family="Courier Prime,monospace" fill="#ffe800">${t}</text>`}).join('');
+ return`<svg class="clock" viewBox="0 0 300 300" role="img" aria-label="Plays by hour of day"><circle cx="150" cy="150" r="56" fill="none" stroke="#ffe800" stroke-opacity=".35" stroke-width="2"/>${out}${lab}</svg>`;
+}
+const record=()=>`<svg viewBox="0 0 300 300" style="width:min(68%,250px);margin:0 auto;display:block" aria-hidden="true"><circle cx="164" cy="158" r="138" fill="#0078bf" style="mix-blend-mode:multiply"/><circle cx="150" cy="150" r="138" fill="#161616"/>${[118,103,88,73].map(r=>`<circle cx="150" cy="150" r="${r}" fill="none" stroke="#333" stroke-width="1.5"/>`).join('')}<path d="M60 80 A110 110 0 0 1 150 40" stroke="#fff" stroke-opacity=".25" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="150" cy="150" r="50" fill="#ffe800"/><circle cx="150" cy="150" r="5" fill="#161616"/><text x="150" y="132" text-anchor="middle" font-size="12" font-weight="700" font-family="Courier Prime,monospace" fill="#161616">SIDE A</text></svg>`;
+const runTime=m=>{const h=Math.floor(m/60),mm=Math.round(m%60);return`${fmt(h)}:${String(mm).padStart(2,'0')}`};
+function slides(S,who,plat,graph){
+ const P=[],y=S.year,nm=who?esc(who)+"'s":'Your';
+ const pg=(b,ink,inner,cls='',dark=false)=>P.push({html:`<section class="slide ${cls}" style="background-color:${b};color:${ink}"${cls.includes('fin')?' data-fin':''}${cls.includes('mapp')?' data-map':''}>${inner}`,dark});
+ const ta=S.artists[0],T=S.tracks;
+ pg('#f2efe8','#161616',`<span class="shape" style="width:290px;height:290px;background:#ff48b0;left:-50px;top:110px"></span><span class="shape" style="width:290px;height:290px;background:#0078bf;left:80px;top:180px"></span>
+  <span class="sticker" style="width:116px;height:116px;right:20px;top:92px;background:#ffe800;font-size:14px">${SAMPLE?'Sample<br>pressing':'Includes<br>a thank-you<br>list'}</span>
+  <div class="grow"></div><p class="cr rise">${nm} liner notes · LN-${y}</p><h2 class="huge mis rise" style="--mc:#ffe800">Vol.<br>${y}</h2><p class="sub rise">The music you lived with this year, and everyone who made it. Tap or swipe to turn the page.</p><p class="small rise">Source: ${esc([...SRC].join(', '))}</p>`);
+ pg('#ffe800','#161616',`<span class="shape" style="width:240px;height:240px;background:#ff48b0;right:-90px;bottom:70px"></span><p class="cr rise">Total running time</p><h2 class="huge mis rise">${runTime(S.minutes)}</h2><p class="sub rise">hours and minutes of music: ${fmt(S.minutes)} minutes, or ${(S.minutes/1440).toFixed(1)} whole days.</p><div class="stats rise"><div><b>${fmt(S.plays)}</b><span>plays</span></div><div><b>${fmt(S.minutes/365)}</b><span>minutes a day, on average</span></div></div>${S.est?'<p class="small rise">Minutes estimated at 3.5 per play, since your source has no durations.</p>':''}${!S.exact?'<p class="small rise">Counted from your top artists; add listening activity for the full total.</p>':''}`);
+ if(ta)pg('#ff48b0','#161616',`<p class="cr rise">Featuring</p><div class="rise">${record()}</div><h2 class="t2 rise" style="font-size:clamp(32px,10vw,48px);overflow-wrap:anywhere">${esc(ta.name)}</h2><p class="sub rise">${fmt(ta.plays)} plays, ${pct(ta.plays/(S.plays||1))} of your whole year.${ta.firstTs&&!SAMPLE?` The first was on ${new Date(ta.firstTs).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}.`:''}</p>`);
+ const lu=S.artists.slice(0,13),sz=i=>i===0?'clamp(34px,10vw,46px)':i<3?'clamp(24px,7vw,30px)':i<7?'19px':'15px';
+ pg('#1d2b6b','#f2efe8',`<p class="cr rise" style="text-align:center;color:#ffe800">Liner Notes presents</p><h2 class="t2 rise" style="text-align:center;color:#ff48b0">Your ${y} lineup</h2><div class="lineup rise">${lu.map((a,i)=>`<span style="font-size:${sz(i)}">${esc(a.name)}</span>${i<lu.length-1?`<span class="d" style="font-size:${sz(i)}">·</span>`:''}`).join('')}</div><div class="grow"></div><p class="small rise" style="text-align:center">Billed by plays. ${fmt(S.uniqueArtists||lu.length)} artists played this year in all.</p>`,'',true);
+ if(T.length){const row=(t,i,s)=>`<li><span class="s">${s}${i+1}</span><span class="nm">${esc(t.name)}</span><span class="by">${esc(t.artist)}</span><span class="c">${fmt(t.plays)}×</span></li>`;
+  pg('#f2efe8','#161616',`<span class="shape" style="width:200px;height:200px;background:#ff6c2f;right:-70px;top:40px"></span><p class="cr rise">Tracklist</p><h2 class="t2 rise">Songs on repeat</h2><div class="side-h rise">Side A</div><ol class="tl rise">${T.slice(0,5).map((t,i)=>row(t,i,'A')).join('')}</ol>${T.length>5?`<div class="side-h rise">Side B</div><ol class="tl rise">${T.slice(5,10).map((t,i)=>row(t,i,'B')).join('')}</ol>`:''}`)}
+ if(graph){const lg=graph.groups.map((g,k)=>`<span><i style="background:${INK[k]}"></i>${esc(g)}</span>`).join('');
+  pg('#f2efe8','#161616',`<p class="cr rise">Sound map</p><h2 class="t2 rise" style="font-size:clamp(26px,7vw,34px)">How your artists connect</h2><div class="rise">${mapSVG(graph)}</div><div class="legend rise">${lg}</div><div class="mapinfo rise" data-info>${graph.mode==='colisten'?'Circles are artists you often play back to back. ':''}Tap an artist to see who they connect to. Bigger dots got more plays; dashed lines cross between ${graph.mode==='colisten'?'circles':'genres'}.</div>`,'mapp')}
+ if(graph&&graph.recs.length)pg('#ff6c2f','#161616',`<span class="shape" style="width:260px;height:260px;background:#ffe800;left:-110px;bottom:-80px"></span><p class="cr rise">Next pressings</p><h2 class="t2 rise">Artists you might love next</h2><ol class="recs rise">${graph.recs.map(r=>`<li><b>${esc(r.name)}</b><span class="g">${esc(r.genre)}</span><p>${esc(r.because)}</p><a href="https://bandcamp.com/search?q=${encodeURIComponent(r.name)}&item_type=b" target="_blank" rel="noopener">Listen on Bandcamp</a></li>`).join('')}</ol><p class="small rise">${SAMPLE?'Suggestions written for the sample year.':'Suggested by Claude from your map. Worth a listen, not gospel.'}</p>`,'mapp scr');
+ if(S.hours&&sum(S.hours)){const pk=S.hours.indexOf(Math.max(...S.hours));
+  pg('#1d2b6b','#f2efe8',`<p class="cr rise" style="color:#ffe800">Recording sessions</p><h2 class="t2 rise">Your peak hour was <span style="color:#ffe800">${hr(pk)}</span></h2><div class="rise">${clockSVG(S.hours)}</div><p class="sub rise">${pk>=21||pk<4?'Late-night listening: the best kind of company.':pk<10?'You start the day with sound before anything else.':pk<17?'Music is how you get through the working day.':'Evenings are when your music comes alive.'}</p>`,'',true)}
+ if(S.months&&sum(S.months)){const mx=Math.max(...S.months),pm=S.months.indexOf(mx);
+  pg('#ffe800','#161616',`<p class="cr rise">Release schedule</p><h2 class="t2 rise">${MONL[pm]} was your loudest month</h2><div class="months rise">${S.months.map((v,i)=>`<div class="${i===pm?'top':''}"><b style="height:${Math.max(2,v/mx*100)}%"></b>${MON[i][0]}</div>`).join('')}</div><p class="sub rise">${fmt(mx)} plays in ${MONL[pm]} alone.</p>`)}
+ if(S.uniqueArtists){const top10=sum(S.artists.slice(0,10).map(a=>a.plays));
+  pg('#00838a','#fff',`<span class="shape" style="width:280px;height:280px;background:#ffe800;right:-100px;bottom:-40px"></span><p class="cr rise">Range</p><h2 class="huge mis rise" style="--mc:#161616">${fmt(S.uniqueArtists)}</h2><p class="sub rise" style="font-weight:700">different artists${S.uniqueTracks?` and ${fmt(S.uniqueTracks)} different songs`:''}.</p><div class="stats rise"><div><b>${pct(top10/(S.plays||1))}</b><span>of plays went to your top 10</span></div><div><b>${fmt(S.plays/Math.max(1,S.uniqueArtists))}</b><span>plays per artist, on average</span></div></div>`,'',true)}
+ const ps=persona(S),p=ps[0];
+ if(p)pg('#ff48b0','#161616',`<span class="shape" style="width:340px;height:340px;background:#0078bf;left:-150px;bottom:-170px"></span><p class="cr rise">Listener type</p><h2 class="huge mis rise" style="--mc:#ffe800;font-size:clamp(42px,12vw,66px)">${esc(p.k)}</h2><p class="sub rise" style="font-weight:600">${esc(p.b)}</p><div class="traits rise">${ps.slice(0,3).map(x=>`<div><b>${esc(x.k)}</b>${esc(x.why)}</div>`).join('')}</div>`);
+ const rate=rateOf(plat),paid=S.plays*rate,best=RATES[0][2];
+ pg('#f2efe8','#161616',`<p class="cr rise">Royalty statement</p><h2 class="t2 rise" style="font-size:clamp(26px,7.4vw,34px)">Your plays on ${esc(nameOf(plat))} paid about <span style="background:#ffe800;padding:0 4px">${money(paid)}</span></h2>
+  <p class="sub rise">That's what your ${fmt(S.plays)} plays sent to the people behind the music this year. The same plays elsewhere:</p>
+  <ol class="pay rise">${RATES.map(r=>`<li class="${r[0]===plat?'me':''}"><span>${r[1]}</span><span class="bar" style="width:${(r[2]/best*100).toFixed(1)}%"></span><span class="v">${money(S.plays*r[2])}</span></li>`).join('')}</ol>
+  <div class="callout rise"><b>One $10 album on Bandcamp</b> sends about $8.20 to the artist or label. On ${esc(nameOf(plat))} that takes about ${fmt(8.2/rate)} plays.</div>
+  <p class="src rise">Estimates in US dollars, paid to rights holders before the label and distributor take their share. Per-stream rates: Benn Jordan's analysis of 2024 royalty statements (<a href="https://musicradar.com/music-industry/streaming-sharing/which-streaming-service-pays-artists-the-most-per-stream-benn-jordan-has-crunched-the-numbers-and-the-answer-will-surprise-you" target="_blank" rel="noopener">MusicRadar, Jan 2025</a>). Bandcamp's 82% average: <a href="https://bandcamp.com/about" target="_blank" rel="noopener">bandcamp.com/about</a>.</p>`,'fin');
+ const sup=S.artists.slice(0,10);
+ const mb=a=>a.mbid?`https://musicbrainz.org/artist/${encodeURIComponent(a.mbid)}`:`https://musicbrainz.org/search?query=${encodeURIComponent(a.name)}&type=artist&method=indexed`;
+ pg('#f2efe8','#161616',`<p class="cr">Thank-you list</p><h2 class="t2" style="font-size:clamp(28px,8vw,36px)">${nm} ${y}, credited</h2>
+  <div class="sum"><div><b>${runTime(S.minutes)}</b><span>running time</span></div><div><b>${fmt(S.plays)}</b><span>plays</span></div><div><b>${esc(ta?ta.name:'–')}</b><span>featuring</span></div><div><b>${esc(T[0]?T[0].name:'–')}</b><span>most played song</span></div><div class="wide"><b>${esc(p?p.k:'–')}</b><span style="color:#151515">listener type</span></div></div>
+  <p class="sub" style="max-width:none">These artists made your year. Your ${esc(nameOf(plat))} plays sent each of them a few dollars at most. A record, a download or a T-shirt sends far more.</p>
+  <ol class="sup">${sup.map(a=>`<li><div class="nm">${esc(a.name)}</div><div class="pl">${fmt(a.plays)} plays · about ${money(a.plays*rate)} from you via streaming</div><div class="ln"><a class="bc" href="https://bandcamp.com/search?q=${encodeURIComponent(a.name)}&item_type=b" target="_blank" rel="noopener">Buy on Bandcamp</a><a href="${mb(a)}" target="_blank" rel="noopener">Official site &amp; links</a><a href="https://www.discogs.com/search/?q=${encodeURIComponent(a.name)}&type=artist" target="_blank" rel="noopener">Records</a></div></li>`).join('')}</ol>
+  <div class="give"><b style="font-size:18px">Pass the music on</b><p style="margin:6px 0 0;font-size:15px">Musikhjälpen is Sweden's week-long charity broadcast in December, where music raises money for a different cause every year.</p><a href="https://www.musikhjalpen.se/" target="_blank" rel="noopener">Give to Musikhjälpen</a></div>
+  <div class="acts"><button class="p" data-act="copy">Copy my liner notes</button><button data-act="replay">Read again</button><button data-act="close">Start over</button></div>
+  <p class="small" style="opacity:.75">“Official site &amp; links” opens the artist's MusicBrainz page, which lists their homepage, shops and socials.</p>`,'fin');
+ return{pages:P.map((x,i)=>x.html+`<footer class="pf"><span>LN-${y}</span><span>p. ${i+1} / ${P.length}</span></footer></section>`),dark:P.map(x=>x.dark),S,p,plat,paid,graph};
+}
+
+/* ===== Story player ===== */
+const story=$('#story'),track=$('#track'),prog=$('#prog');let idx=0,N=0,CUR=null,paused=false;
+function setActive(i){
+ idx=Math.max(0,Math.min(N-1,i));
+ [...track.children].forEach((s,j)=>s.classList.toggle('on',j===idx));
+ [...prog.children].forEach((b,j)=>{b.className=j<idx?'done':''});
+ const b=prog.children[idx];void b.offsetWidth;b.className=idx===N-1?'done':'on';
+ story.classList.toggle('lightbar',!!CUR.dark[idx]);
+ const s=track.children[idx];if(s&&(s.hasAttribute('data-fin')||s.hasAttribute('data-map')))setPaused(true);
+}
+function go(i){i=Math.max(0,Math.min(N-1,i));track.scrollTo({left:i*track.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});if(i!==idx)setActive(i)}
+let st;track.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const i=Math.round(track.scrollLeft/track.clientWidth);if(i!==idx)setActive(i)},80)});
+prog.addEventListener('animationend',()=>{if(!paused&&idx<N-1)go(idx+1)});
+track.addEventListener('click',e=>{
+ const act=e.target.closest('[data-act]');
+ if(act){const a=act.dataset.act;if(a==='replay')go(0);if(a==='close')closeStory();if(a==='copy')copySummary();return}
+ const nd=e.target.closest('.nd');if(nd){showNode(nd,+nd.dataset.i);return}
+ if(e.target.closest('a,button,[data-fin],.map,.mapinfo,.legend,.recs'))return;
+ const r=track.getBoundingClientRect();(e.clientX-r.left<r.width*.3)?go(idx-1):go(idx+1);
+});
+function showNode(el,i){
+ const g=CUR.graph,n=g.nodes[i],box=el.closest('.slide').querySelector('[data-info]');
+ const nb=g.edges.filter(e=>e.includes(i)).map(e=>g.nodes[e[0]===i?e[1]:e[0]].name);
+ box.innerHTML=`<b>${esc(n.name)}</b> · ${esc(n.genre)} · ${fmt(n.plays)} plays<br>${nb.length?'Close to '+nb.map(esc).join(', '):'A sound of its own on your map'}`;
+ el.closest('svg').querySelectorAll('.nd').forEach(c=>c.setAttribute('stroke-width',c===el?'6':'2'));
+}
+function setPaused(p){paused=p;story.classList.toggle('paused',p);$('#pause').textContent=p?'▶':'❚❚';$('#pause').setAttribute('aria-label',p?'Play':'Pause')}
+$('#pause').onclick=()=>setPaused(!paused);
+$('#close').onclick=()=>closeStory();
+$('#prev').onclick=()=>go(idx-1);$('#next').onclick=()=>go(idx+1);
+document.addEventListener('keydown',e=>{if(!story.classList.contains('on'))return;
+ if(e.key==='ArrowRight'){e.preventDefault();go(idx+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(idx-1)}else if(e.key==='Escape')closeStory();else if(e.key===' '&&!e.target.closest('button,a')){e.preventDefault();setPaused(!paused)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)setPaused(true)});
+let skipMap=null;
+$('#skip').onclick=()=>{if(skipMap)skipMap()};
+async function openStory(){
+ const who=$('#who').value.trim(),plat=$('#plat').value;
+ const S=LISTENS.length?fromListens(+$('#year').value):fromAgg();
+ if(!S.plays){toast('No plays in that year');return}
+ const btn=$('#go'),gm=$('#gomsg');let meta=SAMPLE?SAMPLE_META:null;gm.textContent='';
+ if(!meta&&SAMPLER&&S.artists.length>=4){
+  btn.disabled=true;btn.textContent='Mapping your sound…';$('#skip').hidden=false;gm.textContent='Claude is grouping your artists by genre. This takes about 20 seconds.';
+  const skip=new Promise(ok=>{skipMap=()=>ok('skip')});
+  try{const r=await Promise.race([askClaude(S.artists.slice(0,30).map(a=>a.name)),skip,new Promise(ok=>setTimeout(()=>ok('slow'),90000))]);meta=typeof r==='object'?r:null;gm.textContent=''}
+  catch(e){meta=null;gm.textContent=e&&e.code==='not_granted'?"Claude wasn't allowed, so the map uses your listening order instead.":'The map uses your listening order this time.'}
+  btn.disabled=false;btn.textContent='Play my year';$('#skip').hidden=true;skipMap=null;
+ }
+ if(!meta)meta=coListen(S);
+ let graph=null;try{graph=buildGraph(S,meta)}catch(e){graph=null}
+ CUR=slides(S,who,plat,graph);N=CUR.pages.length;
+ track.innerHTML=CUR.pages.join('');prog.innerHTML='<i></i>'.repeat(N);
+ story.classList.add('on');document.body.style.overflow='hidden';setPaused(false);track.scrollLeft=0;setActive(0);
+ try{localStorage.setItem('ln-who',who)}catch(e){}
+}
+function closeStory(){story.classList.remove('on');document.body.style.overflow='';track.innerHTML='';prog.innerHTML=''}
+async function copySummary(){
+ const {S,p,plat,paid,graph}=CUR;
+ const t=`My ${S.year} liner notes\nRunning time ${runTime(S.minutes)} · ${fmt(S.plays)} plays\nLineup: ${S.artists.slice(0,5).map(a=>a.name).join(', ')}\nOn repeat: ${S.tracks.slice(0,3).map(x=>`${x.name} (${x.artist})`).join(', ')}\n${graph&&graph.mode==='claude'?'My sound: '+graph.groups.filter(g=>g!=='Other').slice(0,4).join(', ')+'\n':''}Listener type: ${p?p.k:''}\nMy plays paid artists about ${money(paid)} on ${nameOf(plat)}. One Bandcamp album pays them more, so I'm buying some music this year.`;
+ try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy was blocked by the browser')}
+}
+
+/* ===== Wiring ===== */
+$('#usesample').onclick=sample;
+$('#go').onclick=openStory;
+try{$('#who').value=localStorage.getItem('ln-who')||''}catch(e){}
+renderPlats();
+}
+</script>
+</body>
+</html>
