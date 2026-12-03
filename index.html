@@ -108,11 +108,10 @@ pre.mail{white-space:pre-wrap;background:var(--bg);border:2px solid var(--line);
 .sub{font-size:16px;max-width:34ch;margin:0}
 .small{font-size:13px;opacity:.85;margin:0}
 .grow{flex:1}
-.rise{opacity:0;transform:translateY(16px)}
-.slide.on .rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards}
+.slide.on .rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards}
 .slide.on .rise:nth-child(3){animation-delay:.1s}.slide.on .rise:nth-child(4){animation-delay:.2s}.slide.on .rise:nth-child(5){animation-delay:.3s}.slide.on .rise:nth-child(6){animation-delay:.4s}.slide.on .rise:nth-child(7){animation-delay:.5s}.slide.on .rise:nth-child(8){animation-delay:.6s}
-@keyframes rise{to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.rise{opacity:1;transform:none}.slide.on .rise{animation:none}.prog i.on::after{animation:none;transform:scaleX(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@media (prefers-reduced-motion:reduce){.slide.on .rise{animation:none}.prog i.on::after{animation:none;transform:scaleX(1)}}
 .sticker{position:absolute!important;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900;font-stretch:125%;line-height:1.05;transform:rotate(-12deg);border:2px solid #161616}
 ol{margin:0;padding:0;list-style:none}
 .lineup{text-align:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 12px;font-stretch:125%;font-weight:900;line-height:1.05;margin-top:10px}
@@ -206,7 +205,7 @@ ol{margin:0;padding:0;list-style:none}
     <div class="row"><button class="btn big" id="go">Play my year</button><button class="btn alt" id="skip" hidden>Skip the map</button><span id="gomsg" class="note" style="color:#151515"></span></div>
   </section>
 
-  <p class="fine">Everything is read in your browser and nothing is stored on a server. Connect reads only your public play history, by username. The sound map is drawn by Claude from your top artists when you press Play; without it, Liner Notes groups artists you play back to back. Plays under 30 seconds are skipped. Per-stream payouts are published estimates, with sources on the payouts page.</p>
+  <p class="fine">Everything is read in your browser and nothing is stored on a server. Connect reads only your public play history, by username. The sound map groups artists you often play back to back (inside Claude, it can also ask Claude for genres and suggestions). Plays under 30 seconds are skipped. Per-stream payouts are published estimates, with sources on the payouts page.</p>
 </main>
 
 <div class="story" id="story" aria-roledescription="story">
